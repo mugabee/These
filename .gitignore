@@ -1,0 +1,29 @@
+# Secrets — never commit these
+.env
+.env.*
+**/config/secrets.dart
+**/lib/config/env.dart
+app/android/local.properties
+app/android/key.properties
+*.jks
+*.keystore
+
+# Supabase local files
+supabase/.branches
+supabase/.temp
+supabase/.env
+
+# Flutter / Dart
+app/.dart_tool/
+app/build/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.packages
+.pub-cache/
+
+# Editors and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

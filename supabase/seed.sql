@@ -1,0 +1,4 @@
+-- Local development seed. Runs after the migrations on `supabase db reset`.
+-- The settings row is created by the first migration, with placeholder prices.
+-- Test users are created by signing up in the app with your test phone numbers
+-- (see docs/PROMPTS.md, Prompt 3). To make yourself admin, see README.md.
