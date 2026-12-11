@@ -2,7 +2,10 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../auth/auth_repository.dart';
+import 'package:go_router/go_router.dart';
+
+import '../profile/avatar.dart';
+import '../profile/my_profile.dart';
 import 'server_status.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -11,15 +14,18 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final profile = ref.watch(myProfileProvider).value;
     return Scaffold(
       appBar: AppBar(
+        title: profile?.firstName != null ? Text('Hello, ${profile!.firstName}') : null,
         actions: [
-          // Temporary place for sign-out; it moves to the profile screen later.
-          TextButton(
-            key: const Key('sign-out-button'),
-            onPressed: () => ref.read(authRepositoryProvider).signOut(),
-            child: const Text('Sign out'),
+          IconButton(
+            key: const Key('profile-button'),
+            tooltip: 'Profile',
+            onPressed: () => context.push('/profile'),
+            icon: Avatar(photoPath: profile?.photoPath, name: profile?.firstName, radius: 18),
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(

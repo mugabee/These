@@ -1,57 +1,24 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
 import 'package:twese/app.dart';
-import 'package:twese/features/auth/auth_repository.dart';
-import 'package:twese/features/home/server_status.dart';
 
-/// Pretend sign-in service: the code 123456 always works, nothing else does.
-class FakeAuthRepository implements AuthRepository {
-  final _changes = StreamController<bool>.broadcast();
-  bool _signedIn = false;
-  final sentTo = <String>[];
-
-  @override
-  bool get isSignedIn => _signedIn;
-
-  @override
-  Stream<bool> get signedInChanges => _changes.stream;
-
-  @override
-  Future<void> sendCode(String phone) async => sentTo.add(phone);
-
-  @override
-  Future<void> verifyCode(String phone, String code) async {
-    if (code != '123456') {
-      throw const AuthException('bad code', code: 'otp_expired');
-    }
-    _signedIn = true;
-    _changes.add(true);
-  }
-
-  @override
-  Future<void> signOut() async {
-    _signedIn = false;
-    _changes.add(false);
-  }
-}
+import 'fakes.dart';
 
 void main() {
   late FakeAuthRepository auth;
+  late FakeProfileRepository profile;
 
   Widget app() => ProviderScope(
-        overrides: [
-          authRepositoryProvider.overrideWithValue(auth),
-          serverReachableProvider.overrideWith((ref) async => true),
-        ],
+        overrides: fakeServer(auth, profile),
         child: const TweseApp(),
       );
 
-  setUp(() => auth = FakeAuthRepository());
+  setUp(() {
+    auth = FakeAuthRepository();
+    profile = FakeProfileRepository(firstName: 'Alice'); // a returning user
+  });
 
   testWidgets('a signed-out user lands on the phone screen', (tester) async {
     await tester.pumpWidget(app());
@@ -93,13 +60,14 @@ void main() {
     expect(find.textContaining('wrong or has expired'), findsOneWidget);
     expect(auth.isSignedIn, isFalse);
 
-    // The right code opens Home.
+    // The right code opens Home (Alice already has a name, so no welcome screen).
     await tester.enterText(find.byKey(const Key('code-field')), '123456');
     await tester.pumpAndSettle();
-    expect(find.text('Twese'), findsOneWidget);
-    expect(find.byKey(const Key('sign-out-button')), findsOneWidget);
+    expect(find.text('Hello, Alice'), findsOneWidget);
 
-    // Signing out goes back to the phone screen.
+    // Signing out (from the profile screen) goes back to the phone screen.
+    await tester.tap(find.byKey(const Key('profile-button')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sign-out-button')));
     await tester.pumpAndSettle();
     expect(find.text('Enter your phone number'), findsOneWidget);

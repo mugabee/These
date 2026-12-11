@@ -1,47 +1,57 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'features/auth/auth_repository.dart';
 import 'features/auth/code_screen.dart';
 import 'features/auth/phone_screen.dart';
 import 'features/home/home_screen.dart';
+import 'features/profile/loading_screen.dart';
+import 'features/profile/my_profile.dart';
+import 'features/profile/profile_screen.dart';
+import 'features/profile/welcome_screen.dart';
 
 /// All the app's screens and their addresses.
 ///
-/// Signed-out users can only see the sign-in screens; signed-in users are
-/// sent away from them to Home. The router re-checks this every time the
-/// user signs in or out.
+/// Where a user may go depends on two things:
+///   signed out                    -> sign-in screens only
+///   signed in, profile loading    -> loading screen
+///   signed in, no first name yet  -> welcome screen
+///   signed in, has a first name   -> everything except sign-in and welcome
+/// The router re-checks this whenever sign-in or the profile changes.
 final routerProvider = Provider<GoRouter>((ref) {
-  final auth = ref.watch(authRepositoryProvider);
-  final refresh = _StreamListenable(auth.signedInChanges);
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(signedInProvider, (_, _) => refresh.value++);
+  ref.listen(myProfileProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
     initialLocation: '/',
     refreshListenable: refresh,
     redirect: (context, state) {
-      final onSignIn = state.matchedLocation.startsWith('/sign-in');
-      if (!auth.isSignedIn) return onSignIn ? null : '/sign-in';
-      if (onSignIn) return '/';
+      final here = state.matchedLocation;
+      final onSignIn = here.startsWith('/sign-in');
+
+      if (!ref.read(signedInProvider)) return onSignIn ? null : '/sign-in';
+
+      final profile = ref.read(myProfileProvider);
+      if (!profile.hasValue) return here == '/loading' ? null : '/loading';
+
+      if (!profile.value!.hasName) return here == '/welcome' ? null : '/welcome';
+
+      if (onSignIn || here == '/welcome' || here == '/loading') return '/';
       return null; // stay where you are
     },
     routes: [
-      GoRoute(
-        path: '/',
-        name: 'home',
-        builder: (context, state) => const HomeScreen(),
-      ),
+      GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+      GoRoute(path: '/loading', builder: (context, state) => const LoadingScreen()),
+      GoRoute(path: '/welcome', builder: (context, state) => const WelcomeScreen()),
+      GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
       GoRoute(
         path: '/sign-in',
-        name: 'sign-in',
         builder: (context, state) => const PhoneScreen(),
         routes: [
           GoRoute(
             path: 'code',
-            name: 'sign-in-code',
             // The phone number is passed from the phone screen. If it is
             // missing (for example after the app restarts), go back a step.
             redirect: (context, state) => state.extra is String ? null : '/sign-in',
@@ -52,18 +62,3 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
-
-/// Tells the router to re-check its redirect whenever [stream] emits.
-class _StreamListenable extends ChangeNotifier {
-  _StreamListenable(Stream<Object?> stream) {
-    _subscription = stream.listen((_) => notifyListeners());
-  }
-
-  late final StreamSubscription<Object?> _subscription;
-
-  @override
-  void dispose() {
-    _subscription.cancel();
-    super.dispose();
-  }
-}

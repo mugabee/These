@@ -1,0 +1,58 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../auth/auth_repository.dart';
+import 'profile_repository.dart';
+
+/// True while someone is signed in. Updates on every sign-in and sign-out.
+final signedInProvider = NotifierProvider<SignedIn, bool>(SignedIn.new);
+
+class SignedIn extends Notifier<bool> {
+  @override
+  bool build() {
+    final auth = ref.watch(authRepositoryProvider);
+    final subscription = auth.signedInChanges.listen((value) => state = value);
+    ref.onDispose(subscription.cancel);
+    return auth.isSignedIn;
+  }
+}
+
+/// The signed-in user's profile, or null when nobody is signed in.
+/// Reloads automatically when the user signs in or out.
+final myProfileProvider = AsyncNotifierProvider<MyProfile, Profile?>(MyProfile.new);
+
+class MyProfile extends AsyncNotifier<Profile?> {
+  ProfileRepository get _repo => ref.read(profileRepositoryProvider);
+
+  @override
+  FutureOr<Profile?> build() {
+    if (!ref.watch(signedInProvider)) return null;
+    return ref.watch(profileRepositoryProvider).loadMine();
+  }
+
+  Future<void> saveFirstName(String name) async {
+    await _repo.saveFirstName(name);
+    state = AsyncData(state.value!.copyWith(firstName: name.trim()));
+  }
+
+  Future<void> setPhoto(Uint8List jpegBytes) async {
+    final path = await _repo.uploadPhoto(jpegBytes);
+    // The path stays the same when a photo is replaced, so forget the old link.
+    ref.invalidate(photoUrlProvider(path));
+    state = AsyncData(state.value!.copyWith(photoPath: path));
+  }
+
+  Future<void> removePhoto() async {
+    final path = state.value?.photoPath;
+    if (path == null) return;
+    await _repo.removePhoto(path);
+    state = AsyncData(state.value!.copyWith(clearPhoto: true));
+  }
+}
+
+/// A temporary link to show the photo stored at [path].
+final photoUrlProvider = FutureProvider.family<String, String>(
+  (ref, path) => ref.watch(profileRepositoryProvider).photoUrl(path),
+);

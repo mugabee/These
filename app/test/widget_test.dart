@@ -3,14 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:twese/features/home/home_screen.dart';
-import 'package:twese/features/home/server_status.dart';
+
+import 'fakes.dart';
 
 void main() {
   // The real check talks to the server; in tests we pretend the answer.
   Widget homeWith({required bool reachable}) => ProviderScope(
-        overrides: [
-          serverReachableProvider.overrideWith((ref) async => reachable),
-        ],
+        overrides: fakeServer(
+          FakeAuthRepository(signedIn: true),
+          FakeProfileRepository(firstName: 'Bob'),
+          reachable: reachable,
+        ),
         child: const MaterialApp(home: HomeScreen()),
       );
 

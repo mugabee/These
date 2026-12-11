@@ -1,0 +1,78 @@
+// Pretend versions of the server, so app tests run without Supabase.
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
+import 'package:twese/features/auth/auth_repository.dart';
+import 'package:twese/features/home/server_status.dart';
+import 'package:twese/features/profile/profile_repository.dart';
+
+/// Sign-in: the code 123456 always works, nothing else does.
+class FakeAuthRepository implements AuthRepository {
+  FakeAuthRepository({bool signedIn = false}) : isSignedIn = signedIn;
+
+  final _changes = StreamController<bool>.broadcast();
+  final sentTo = <String>[];
+
+  @override
+  bool isSignedIn;
+
+  @override
+  Stream<bool> get signedInChanges => _changes.stream;
+
+  @override
+  Future<void> sendCode(String phone) async => sentTo.add(phone);
+
+  @override
+  Future<void> verifyCode(String phone, String code) async {
+    if (code != '123456') {
+      throw const AuthException('bad code', code: 'otp_expired');
+    }
+    isSignedIn = true;
+    _changes.add(true);
+  }
+
+  @override
+  Future<void> signOut() async {
+    isSignedIn = false;
+    _changes.add(false);
+  }
+}
+
+/// Profile kept in memory. Starts with [firstName] (null = brand-new user).
+class FakeProfileRepository implements ProfileRepository {
+  FakeProfileRepository({this.firstName, this.photoPath});
+
+  String? firstName;
+  String? photoPath;
+
+  @override
+  Future<Profile> loadMine() async =>
+      Profile(id: 'user-1', firstName: firstName, photoPath: photoPath);
+
+  @override
+  Future<void> saveFirstName(String name) async => firstName = name.trim();
+
+  @override
+  Future<String> uploadPhoto(Uint8List jpegBytes) async => photoPath = 'user-1/photo.jpg';
+
+  @override
+  Future<void> removePhoto(String path) async => photoPath = null;
+
+  // Never answers, so tests don't try to download a real image.
+  @override
+  Future<String> photoUrl(String path) => Completer<String>().future;
+}
+
+/// Overrides that swap the real server for the fakes above.
+List<Override> fakeServer(
+  FakeAuthRepository auth,
+  FakeProfileRepository profile, {
+  bool reachable = true,
+}) =>
+    [
+      authRepositoryProvider.overrideWithValue(auth),
+      profileRepositoryProvider.overrideWithValue(profile),
+      serverReachableProvider.overrideWith((ref) async => reachable),
+    ];
