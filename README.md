@@ -67,8 +67,7 @@ Run `flutter doctor` and fix anything marked ✗ (Chrome can be ignored).
 Start Docker Desktop, then:
 
 ```bash
-supabase init        # first time only; answer "N" to the VS Code questions
-supabase start       # first run downloads a few GB
+supabase start       # first run downloads a few GB; settings are in supabase/config.jsonc
 supabase db reset    # builds the database from the migrations
 supabase test db     # runs the 38 checks — all should say "ok"
 ```
