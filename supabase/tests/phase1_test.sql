@@ -23,7 +23,15 @@ select extensions.st_makepoint(30.1044, -1.9706)::extensions.geography as kicuki
 grant select on pts to authenticated;
 
 -- 1. Sign-up -------------------------------------------------------------------
-select is((select count(*)::int from public.profiles), 3, 'a profile is created for every new user');
+-- Count only this file's test users, so people who signed in locally don't break the test.
+create temp table test_users (id uuid primary key);
+insert into test_users values ('00000000-0000-0000-0000-00000000000a'),
+                              ('00000000-0000-0000-0000-00000000000b'),
+                              ('00000000-0000-0000-0000-0000000000ad');
+grant select on test_users to authenticated;
+
+select is((select count(*)::int from public.profiles where id in (select id from test_users)), 3,
+          'a profile is created for every new user');
 
 -- 2. Pricing (as postgres) -----------------------------------------------------
 select is(public.price_per_seat(3000, 1), 3000, 'one rider pays the whole trip fare');
@@ -41,7 +49,8 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 
 select is((select count(*)::int from public.profiles), 1, 'a user sees only their own full profile');
-select is((select count(*)::int from public.public_profiles), 3, 'everyone''s first name and photo are visible');
+select is((select count(*)::int from public.public_profiles where id in (select id from test_users)), 3,
+          'everyone''s first name and photo are visible');
 select throws_ok($$ update public.profiles set is_admin = true where id = auth.uid() $$,
                  '42501', null, 'a user cannot make themselves admin');
 select lives_ok($$ update public.profiles set first_name = 'Alicia' where id = auth.uid() $$,

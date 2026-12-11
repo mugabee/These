@@ -2,15 +2,26 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../auth/auth_repository.dart';
 import 'server_status.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return Scaffold(
+      appBar: AppBar(
+        actions: [
+          // Temporary place for sign-out; it moves to the profile screen later.
+          TextButton(
+            key: const Key('sign-out-button'),
+            onPressed: () => ref.read(authRepositoryProvider).signOut(),
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: Column(
