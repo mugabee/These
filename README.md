@@ -74,12 +74,25 @@ supabase test db     # runs the 38 checks — all should say "ok"
 
 `supabase start` prints a **Studio URL** (usually http://localhost:54323) where you can browse the tables.
 
-### 3. Run the app
+### 3. Fill in the app's server settings
+
+The app reads the Supabase address and key from `app/lib/config/env.dart`. That file is **not in Git** (it differs per computer), so create it once:
+
+```bash
+cp app/lib/config/env.example.dart app/lib/config/env.dart
+supabase status      # shows API_URL and PUBLISHABLE_KEY
+```
+
+Open `app/lib/config/env.dart` and paste `API_URL` into `supabaseUrl` and `PUBLISHABLE_KEY` into `supabasePublishableKey`. Keep `127.0.0.1` in the address: the app switches to `10.0.2.2` automatically on the Android emulator. Only the publishable key goes in the app — never the secret key.
+
+### 4. Run the app
 
 ```bash
 cd app
 flutter run          # opens on the running emulator, simulator or connected phone
 ```
+
+In debug builds the home screen shows **"Server: connected ✓"** when the app can reach Supabase (tap it to check again). If it says **"not reachable ✗"**, check that Docker and `supabase start` are running.
 
 ### Making yourself admin
 

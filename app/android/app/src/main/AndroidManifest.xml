@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The app talks to the Supabase server. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="twese"
+        android:label="Twese"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

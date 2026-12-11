@@ -1,30 +1,33 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:twese/main.dart';
+import 'package:twese/features/home/home_screen.dart';
+import 'package:twese/features/home/server_status.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  // The real check talks to the server; in tests we pretend the answer.
+  Widget homeWith({required bool reachable}) => ProviderScope(
+        overrides: [
+          serverReachableProvider.overrideWith((ref) async => reachable),
+        ],
+        child: const MaterialApp(home: HomeScreen()),
+      );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('home screen shows the app name', (tester) async {
+    await tester.pumpWidget(homeWith(reachable: true));
+    expect(find.text('Twese'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('home screen shows when the server is reachable', (tester) async {
+    await tester.pumpWidget(homeWith(reachable: true));
+    await tester.pumpAndSettle();
+    expect(find.text('Server: connected ✓'), findsOneWidget);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('home screen shows when the server is not reachable', (tester) async {
+    await tester.pumpWidget(homeWith(reachable: false));
+    await tester.pumpAndSettle();
+    expect(find.text('Server: not reachable ✗'), findsOneWidget);
   });
 }
