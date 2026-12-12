@@ -34,6 +34,7 @@ Test the feature on Android, and on iPhone if it touches anything platform-speci
 - Database changes go in a **new** migration file in `supabase/migrations/`; never edit an applied one.
 - New tables need row-level security with explicit policies, listed in the pull request.
 - Ask the project owner before adding a dependency or deleting files.
+- Every text users see goes in **both** `app/lib/l10n/app_en.arb` and `app_rw.arb` (Kinyarwanda is the default); never write fixed English text in a screen. See [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md).
 
 ## Reporting a problem
 

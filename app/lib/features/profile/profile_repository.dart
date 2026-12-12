@@ -3,9 +3,11 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/app_localizations.dart';
+
 /// The signed-in user's own profile.
 class Profile {
-  const Profile({required this.id, this.firstName, this.photoPath});
+  const Profile({required this.id, this.firstName, this.photoPath, this.language = 'rw'});
 
   final String id;
   final String? firstName;
@@ -13,13 +15,22 @@ class Profile {
   /// Path inside the private 'avatars' bucket, e.g. `<user id>/photo.jpg`.
   final String? photoPath;
 
+  /// 'rw' (Kinyarwanda) or 'en' (English).
+  final String language;
+
   bool get hasName => (firstName ?? '').trim().isNotEmpty;
 
-  Profile copyWith({String? firstName, String? photoPath, bool clearPhoto = false}) =>
+  Profile copyWith({
+    String? firstName,
+    String? photoPath,
+    bool clearPhoto = false,
+    String? language,
+  }) =>
       Profile(
         id: id,
         firstName: firstName ?? this.firstName,
         photoPath: clearPhoto ? null : (photoPath ?? this.photoPath),
+        language: language ?? this.language,
       );
 }
 
@@ -37,15 +48,19 @@ class ProfileRepository {
   Future<Profile> loadMine() async {
     final row = await _client
         .from('profiles')
-        .select('id, first_name, photo_path')
+        .select('id, first_name, photo_path, language')
         .eq('id', _userId)
         .single();
     return Profile(
       id: row['id'] as String,
       firstName: row['first_name'] as String?,
       photoPath: row['photo_path'] as String?,
+      language: row['language'] as String,
     );
   }
+
+  Future<void> saveLanguage(String code) =>
+      _client.from('profiles').update({'language': code}).eq('id', _userId);
 
   Future<void> saveFirstName(String firstName) => _client
       .from('profiles')
@@ -78,11 +93,11 @@ final profileRepositoryProvider = Provider<ProfileRepository>(
   (ref) => ProfileRepository(Supabase.instance.client),
 );
 
-/// Returns an error message, or null if the first name is fine.
+/// Returns an error message in the user's language, or null if the first name is fine.
 /// (The database also refuses names that are empty or longer than 50 characters.)
-String? validateFirstName(String input) {
+String? validateFirstName(String input, AppLocalizations l10n) {
   final name = input.trim();
-  if (name.isEmpty) return 'Please enter your first name.';
-  if (name.length > 50) return 'Please use 50 characters or fewer.';
+  if (name.isEmpty) return l10n.nameEmpty;
+  if (name.length > 50) return l10n.nameTooLong;
   return null;
 }

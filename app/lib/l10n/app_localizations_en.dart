@@ -1,0 +1,138 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get phoneTitle => 'Enter your phone number';
+
+  @override
+  String get phoneSubtitle => 'We will send you a 6-digit code by SMS.';
+
+  @override
+  String get phoneFormatError =>
+      'Enter a Rwandan mobile number, for example 078 123 4567';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get codeTitle => 'Enter the code';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'We sent a 6-digit code to $phone.';
+  }
+
+  @override
+  String get continueButton => 'Continue';
+
+  @override
+  String resendIn(int seconds) {
+    return 'Resend code in $seconds s';
+  }
+
+  @override
+  String get resendCode => 'Resend code';
+
+  @override
+  String get newCodeSent => 'A new code is on its way.';
+
+  @override
+  String get changePhone => 'Change phone number';
+
+  @override
+  String get errorNoConnection =>
+      'Cannot reach the server. Check your internet connection and try again.';
+
+  @override
+  String get errorWrongCode =>
+      'That code is wrong or has expired. Check it or ask for a new one.';
+
+  @override
+  String get errorTooManyTries =>
+      'Too many tries. Please wait a few minutes and try again.';
+
+  @override
+  String get errorSmsFailed => 'We could not send the SMS. Please try again.';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get errorCouldNotSave =>
+      'Could not save. Check your connection and try again.';
+
+  @override
+  String get welcomeTitle => 'Welcome to Twese!';
+
+  @override
+  String get welcomeSubtitle =>
+      'Other riders and drivers will see your first name and photo.';
+
+  @override
+  String get addPhotoOptional => 'Add a photo (optional)';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get changePhoto => 'Change photo';
+
+  @override
+  String get removePhoto => 'Remove';
+
+  @override
+  String get takePhoto => 'Take a photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get firstName => 'First name';
+
+  @override
+  String get nameEmpty => 'Please enter your first name.';
+
+  @override
+  String get nameTooLong => 'Please use 50 characters or fewer.';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get saveName => 'Save name';
+
+  @override
+  String get nameSaved => 'Name saved';
+
+  @override
+  String get photoSaved => 'Photo saved';
+
+  @override
+  String get photoRemoved => 'Photo removed';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String helloName(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get profileLoadError =>
+      'Could not load your profile. Check your connection.';
+
+  @override
+  String get tryAgain => 'Try again';
+}

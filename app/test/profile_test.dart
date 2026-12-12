@@ -4,16 +4,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:twese/app.dart';
 import 'package:twese/features/profile/profile_repository.dart';
+import 'package:twese/l10n/app_localizations.dart';
 
 import 'fakes.dart';
 
 void main() {
   group('validateFirstName', () {
-    test('accepts a normal name', () => expect(validateFirstName('Aline'), isNull));
-    test('refuses an empty name', () => expect(validateFirstName(''), isNotNull));
-    test('refuses only spaces', () => expect(validateFirstName('   '), isNotNull));
+    final en = lookupAppLocalizations(const Locale('en'));
+    test('accepts a normal name', () => expect(validateFirstName('Aline', en), isNull));
+    test('refuses an empty name',
+        () => expect(validateFirstName('', en), 'Please enter your first name.'));
+    test('refuses only spaces', () => expect(validateFirstName('   ', en), isNotNull));
     test('refuses more than 50 characters',
-        () => expect(validateFirstName('a' * 51), isNotNull));
+        () => expect(validateFirstName('a' * 51, en), isNotNull));
   });
 
   late FakeAuthRepository auth;

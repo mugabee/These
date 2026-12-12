@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/language.dart';
 import '../auth/auth_repository.dart';
 import 'avatar.dart';
 import 'my_profile.dart';
@@ -37,12 +38,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _run(Future<void> Function() action, String done) async {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
+    final couldNotSave = context.l10n.errorCouldNotSave;
     try {
       await action();
       messenger.showSnackBar(SnackBar(content: Text(done)));
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not save. Check your connection and try again.')),
+        SnackBar(content: Text(couldNotSave)),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -50,34 +52,44 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _saveName() async {
-    final error = validateFirstName(_nameController.text);
+    final error = validateFirstName(_nameController.text, context.l10n);
     setState(() => _nameError = error);
     if (error != null) return;
     FocusScope.of(context).unfocus();
     await _run(
       () => ref.read(myProfileProvider.notifier).saveFirstName(_nameController.text),
-      'Name saved',
+      context.l10n.nameSaved,
     );
   }
 
   Future<void> _changePhoto() async {
     final bytes = await pickProfilePhoto(context);
-    if (bytes == null) return;
-    await _run(() => ref.read(myProfileProvider.notifier).setPhoto(bytes), 'Photo saved');
+    if (bytes == null || !mounted) return;
+    await _run(
+      () => ref.read(myProfileProvider.notifier).setPhoto(bytes),
+      context.l10n.photoSaved,
+    );
   }
 
   Future<void> _removePhoto() =>
-      _run(() => ref.read(myProfileProvider.notifier).removePhoto(), 'Photo removed');
+      _run(() => ref.read(myProfileProvider.notifier).removePhoto(), context.l10n.photoRemoved);
+
+  // The new language shows at once; the snackbar is in the new language too.
+  Future<void> _setLanguage(String code) => _run(
+        () => ref.read(myProfileProvider.notifier).setLanguage(code),
+        languageNames[code]!,
+      );
 
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(myProfileProvider).value;
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final savedName = profile?.firstName ?? '';
     final nameChanged = _nameController.text.trim() != savedName;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: Text(l10n.profileTitle)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),
@@ -92,13 +104,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   key: const Key('change-photo-button'),
                   onPressed: _busy ? null : _changePhoto,
                   icon: const Icon(Icons.photo_camera),
-                  label: Text(profile?.photoPath == null ? 'Add photo' : 'Change photo'),
+                  label: Text(profile?.photoPath == null ? l10n.addPhoto : l10n.changePhoto),
                 ),
                 if (profile?.photoPath != null)
                   TextButton(
                     key: const Key('remove-photo-button'),
                     onPressed: _busy ? null : _removePhoto,
-                    child: const Text('Remove'),
+                    child: Text(l10n.removePhoto),
                   ),
               ],
             ),
@@ -109,7 +121,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               textCapitalization: TextCapitalization.words,
               maxLength: 50,
               decoration: InputDecoration(
-                labelText: 'First name',
+                labelText: l10n.firstName,
                 border: const OutlineInputBorder(),
                 errorText: _nameError,
               ),
@@ -119,14 +131,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             FilledButton(
               key: const Key('save-name-button'),
               onPressed: _busy || !nameChanged ? null : _saveName,
-              child: const Text('Save name'),
+              child: Text(l10n.saveName),
+            ),
+            const SizedBox(height: 32),
+            Text(l10n.language, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            SegmentedButton<String>(
+              key: const Key('language-selector'),
+              segments: [
+                for (final code in supportedLanguages)
+                  ButtonSegment(value: code, label: Text(languageNames[code]!)),
+              ],
+              selected: {profile?.language ?? 'rw'},
+              showSelectedIcon: false,
+              onSelectionChanged: _busy ? null : (picked) => _setLanguage(picked.single),
             ),
             const SizedBox(height: 48),
             OutlinedButton.icon(
               key: const Key('sign-out-button'),
               onPressed: _busy ? null : () => ref.read(authRepositoryProvider).signOut(),
               icon: const Icon(Icons.logout),
-              label: const Text('Sign out'),
+              label: Text(l10n.signOut),
               style: OutlinedButton.styleFrom(foregroundColor: theme.colorScheme.error),
             ),
           ],

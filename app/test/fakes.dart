@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 import 'package:twese/features/auth/auth_repository.dart';
 import 'package:twese/features/home/server_status.dart';
 import 'package:twese/features/profile/profile_repository.dart';
+import 'package:twese/l10n/language.dart';
 
 /// Sign-in: the code 123456 always works, nothing else does.
 class FakeAuthRepository implements AuthRepository {
@@ -42,14 +43,22 @@ class FakeAuthRepository implements AuthRepository {
 
 /// Profile kept in memory. Starts with [firstName] (null = brand-new user).
 class FakeProfileRepository implements ProfileRepository {
-  FakeProfileRepository({this.firstName, this.photoPath});
+  FakeProfileRepository({this.firstName, this.photoPath, this.language = 'en'});
 
   String? firstName;
   String? photoPath;
+  String language;
 
   @override
-  Future<Profile> loadMine() async =>
-      Profile(id: 'user-1', firstName: firstName, photoPath: photoPath);
+  Future<Profile> loadMine() async => Profile(
+        id: 'user-1',
+        firstName: firstName,
+        photoPath: photoPath,
+        language: language,
+      );
+
+  @override
+  Future<void> saveLanguage(String code) async => language = code;
 
   @override
   Future<void> saveFirstName(String name) async => firstName = name.trim();
@@ -66,13 +75,17 @@ class FakeProfileRepository implements ProfileRepository {
 }
 
 /// Overrides that swap the real server for the fakes above.
+/// [signedOutLanguage] is the language picked on the sign-in screen: most
+/// tests use English so they can look for English text; null = the real default.
 List<Override> fakeServer(
   FakeAuthRepository auth,
   FakeProfileRepository profile, {
   bool reachable = true,
+  String? signedOutLanguage = 'en',
 }) =>
     [
       authRepositoryProvider.overrideWithValue(auth),
       profileRepositoryProvider.overrideWithValue(profile),
       serverReachableProvider.overrideWith((ref) async => reachable),
+      signedOutLanguageProvider.overrideWith(() => SignedOutLanguage(initial: signedOutLanguage)),
     ];

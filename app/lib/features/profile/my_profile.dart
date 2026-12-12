@@ -1,8 +1,8 @@
-import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/language.dart';
 import '../auth/auth_repository.dart';
 import 'profile_repository.dart';
 
@@ -27,9 +27,25 @@ class MyProfile extends AsyncNotifier<Profile?> {
   ProfileRepository get _repo => ref.read(profileRepositoryProvider);
 
   @override
-  FutureOr<Profile?> build() {
+  Future<Profile?> build() async {
     if (!ref.watch(signedInProvider)) return null;
-    return ref.watch(profileRepositoryProvider).loadMine();
+    final repo = ref.watch(profileRepositoryProvider);
+    final profile = await repo.loadMine();
+
+    // If the user picked a language on the sign-in screen, keep it.
+    final picked = ref.read(signedOutLanguageProvider);
+    if (picked != null && picked != profile.language) {
+      await repo.saveLanguage(picked);
+      return profile.copyWith(language: picked);
+    }
+    return profile;
+  }
+
+  Future<void> setLanguage(String code) async {
+    await _repo.saveLanguage(code);
+    // Forget any sign-in screen choice so it can't override this one later.
+    ref.read(signedOutLanguageProvider.notifier).choose(null);
+    state = AsyncData(state.value!.copyWith(language: code));
   }
 
   Future<void> saveFirstName(String name) async {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/language.dart';
 import 'auth_repository.dart';
 import 'phone_number.dart';
 
@@ -64,7 +65,7 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
       await ref.read(authRepositoryProvider).verifyCode(widget.phone, _controller.text);
       // Success: the router redirects to Home by itself.
     } catch (e) {
-      if (mounted) setState(() => _error = authErrorMessage(e));
+      if (mounted) setState(() => _error = authErrorMessage(e, context.l10n));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -79,11 +80,11 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
     try {
       await ref.read(authRepositoryProvider).sendCode(widget.phone);
       if (mounted) {
-        setState(() => _info = 'A new code is on its way.');
+        setState(() => _info = context.l10n.newCodeSent);
         _startCountdown();
       }
     } catch (e) {
-      if (mounted) setState(() => _error = authErrorMessage(e));
+      if (mounted) setState(() => _error = authErrorMessage(e, context.l10n));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -92,16 +93,17 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            Text('Enter the code', style: theme.textTheme.headlineSmall),
+            Text(l10n.codeTitle, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 8),
             Text(
-              'We sent a 6-digit code to ${formatRwandanPhone(widget.phone)}.',
+              l10n.codeSentTo(formatRwandanPhone(widget.phone)),
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 24),
@@ -143,18 +145,18 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
                       dimension: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Continue'),
+                  : Text(l10n.continueButton),
             ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: _secondsLeft <= 0 && !_busy ? _resend : null,
               child: Text(
-                _secondsLeft > 0 ? 'Resend code in $_secondsLeft s' : 'Resend code',
+                _secondsLeft > 0 ? l10n.resendIn(_secondsLeft) : l10n.resendCode,
               ),
             ),
             TextButton(
               onPressed: _busy ? null : () => context.pop(),
-              child: const Text('Change phone number'),
+              child: Text(l10n.changePhone),
             ),
           ],
         ),

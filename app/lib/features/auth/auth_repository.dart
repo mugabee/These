@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/app_localizations.dart';
+
 /// Everything the app needs from sign-in, in one place.
 /// Screens use this instead of calling Supabase directly, so tests can
 /// replace it with a fake.
@@ -31,21 +33,19 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(Supabase.instance.client.auth),
 );
 
-/// Turns a sign-in error into a short message for the user.
-String authErrorMessage(Object error) {
-  if (error is AuthRetryableFetchException) {
-    return 'Cannot reach the server. Check your internet connection and try again.';
-  }
+/// Turns a sign-in error into a short message in the user's language.
+String authErrorMessage(Object error, AppLocalizations l10n) {
+  if (error is AuthRetryableFetchException) return l10n.errorNoConnection;
   if (error is AuthException) {
     switch (error.code) {
       case 'otp_expired':
-        return 'That code is wrong or has expired. Check it or ask for a new one.';
+        return l10n.errorWrongCode;
       case 'over_sms_send_rate_limit':
       case 'over_request_rate_limit':
-        return 'Too many tries. Please wait a few minutes and try again.';
+        return l10n.errorTooManyTries;
       case 'sms_send_failed':
-        return 'We could not send the SMS. Please try again.';
+        return l10n.errorSmsFailed;
     }
   }
-  return 'Something went wrong. Please try again.';
+  return l10n.errorGeneric;
 }

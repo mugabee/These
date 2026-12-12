@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/language.dart';
 import 'auth_repository.dart';
 import 'phone_number.dart';
 
@@ -39,7 +40,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       await ref.read(authRepositoryProvider).sendCode(phone);
       if (mounted) context.push('/sign-in/code', extra: phone);
     } catch (e) {
-      if (mounted) setState(() => _error = authErrorMessage(e));
+      if (mounted) setState(() => _error = authErrorMessage(e, context.l10n));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -48,10 +49,12 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final otherLanguage = ref.watch(appLanguageProvider) == 'rw' ? 'en' : 'rw';
     final typed = _controller.text.trim();
     // Only complain about the format once something has been typed.
     final formatError = typed.isNotEmpty && _phone == null && typed.length >= 9
-        ? 'Enter a Rwandan mobile number, for example 078 123 4567'
+        ? l10n.phoneFormatError
         : null;
 
     return Scaffold(
@@ -59,7 +62,18 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            const SizedBox(height: 48),
+            // Switch language before signing in, e.g. for people who don't read Kinyarwanda.
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                key: const Key('language-button'),
+                icon: const Icon(Icons.language),
+                label: Text(languageNames[otherLanguage]!),
+                onPressed: () =>
+                    ref.read(signedOutLanguageProvider.notifier).choose(otherLanguage),
+              ),
+            ),
+            const SizedBox(height: 8),
             Text(
               'Twese',
               style: theme.textTheme.displaySmall?.copyWith(
@@ -68,10 +82,10 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               ),
             ),
             const SizedBox(height: 32),
-            Text('Enter your phone number', style: theme.textTheme.headlineSmall),
+            Text(l10n.phoneTitle, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 8),
             Text(
-              'We will send you a 6-digit code by SMS.',
+              l10n.phoneSubtitle,
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 24),
@@ -106,7 +120,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                       dimension: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Send code'),
+                  : Text(l10n.sendCode),
             ),
           ],
         ),

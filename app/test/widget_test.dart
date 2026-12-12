@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:twese/features/home/home_screen.dart';
+import 'package:twese/l10n/language.dart';
 
 import 'fakes.dart';
 
@@ -14,7 +15,12 @@ void main() {
           FakeProfileRepository(firstName: 'Bob'),
           reachable: reachable,
         ),
-        child: const MaterialApp(home: HomeScreen()),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: const HomeScreen(),
+        ),
       );
 
   testWidgets('home screen shows the app name', (tester) async {

@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:go_router/go_router.dart';
-
+import '../../l10n/language.dart';
 import '../profile/avatar.dart';
 import '../profile/my_profile.dart';
 import 'server_status.dart';
@@ -17,11 +17,11 @@ class HomeScreen extends ConsumerWidget {
     final profile = ref.watch(myProfileProvider).value;
     return Scaffold(
       appBar: AppBar(
-        title: profile?.firstName != null ? Text('Hello, ${profile!.firstName}') : null,
+        title: profile?.firstName != null ? Text(context.l10n.helloName(profile!.firstName!)) : null,
         actions: [
           IconButton(
             key: const Key('profile-button'),
-            tooltip: 'Profile',
+            tooltip: context.l10n.profileTitle,
             onPressed: () => context.push('/profile'),
             icon: Avatar(photoPath: profile?.photoPath, name: profile?.firstName, radius: 18),
           ),

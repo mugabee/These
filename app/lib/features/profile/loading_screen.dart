@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/language.dart';
 import '../auth/auth_repository.dart';
 import 'my_profile.dart';
 
@@ -20,18 +21,15 @@ class LoadingScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'Could not load your profile. Check your connection.',
-                      textAlign: TextAlign.center,
-                    ),
+                    Text(context.l10n.profileLoadError, textAlign: TextAlign.center),
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: () => ref.invalidate(myProfileProvider),
-                      child: const Text('Try again'),
+                      child: Text(context.l10n.tryAgain),
                     ),
                     TextButton(
                       onPressed: () => ref.read(authRepositoryProvider).signOut(),
-                      child: const Text('Sign out'),
+                      child: Text(context.l10n.signOut),
                     ),
                   ],
                 ),

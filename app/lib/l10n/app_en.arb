@@ -1,0 +1,56 @@
+{
+  "@@locale": "en",
+
+  "phoneTitle": "Enter your phone number",
+  "phoneSubtitle": "We will send you a 6-digit code by SMS.",
+  "phoneFormatError": "Enter a Rwandan mobile number, for example 078 123 4567",
+  "sendCode": "Send code",
+
+  "codeTitle": "Enter the code",
+  "codeSentTo": "We sent a 6-digit code to {phone}.",
+  "@codeSentTo": {
+    "placeholders": { "phone": { "type": "String", "example": "+250 780 000 001" } }
+  },
+  "continueButton": "Continue",
+  "resendIn": "Resend code in {seconds} s",
+  "@resendIn": {
+    "placeholders": { "seconds": { "type": "int", "example": "42" } }
+  },
+  "resendCode": "Resend code",
+  "newCodeSent": "A new code is on its way.",
+  "changePhone": "Change phone number",
+
+  "errorNoConnection": "Cannot reach the server. Check your internet connection and try again.",
+  "errorWrongCode": "That code is wrong or has expired. Check it or ask for a new one.",
+  "errorTooManyTries": "Too many tries. Please wait a few minutes and try again.",
+  "errorSmsFailed": "We could not send the SMS. Please try again.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorCouldNotSave": "Could not save. Check your connection and try again.",
+
+  "welcomeTitle": "Welcome to Twese!",
+  "welcomeSubtitle": "Other riders and drivers will see your first name and photo.",
+  "addPhotoOptional": "Add a photo (optional)",
+  "addPhoto": "Add photo",
+  "changePhoto": "Change photo",
+  "removePhoto": "Remove",
+  "takePhoto": "Take a photo",
+  "chooseFromGallery": "Choose from gallery",
+  "firstName": "First name",
+  "nameEmpty": "Please enter your first name.",
+  "nameTooLong": "Please use 50 characters or fewer.",
+
+  "profileTitle": "Profile",
+  "saveName": "Save name",
+  "nameSaved": "Name saved",
+  "photoSaved": "Photo saved",
+  "photoRemoved": "Photo removed",
+  "language": "Language",
+  "signOut": "Sign out",
+
+  "helloName": "Hello, {name}",
+  "@helloName": {
+    "placeholders": { "name": { "type": "String", "example": "Aline" } }
+  },
+  "profileLoadError": "Could not load your profile. Check your connection.",
+  "tryAgain": "Try again"
+}

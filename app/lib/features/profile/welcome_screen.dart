@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/language.dart';
 import 'avatar.dart';
 import 'my_profile.dart';
 import 'pick_photo.dart';
@@ -36,7 +37,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   }
 
   Future<void> _continue() async {
-    final nameError = validateFirstName(_nameController.text);
+    final nameError = validateFirstName(_nameController.text, context.l10n);
     setState(() {
       _nameError = nameError;
       _error = null;
@@ -45,13 +46,14 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
     setState(() => _saving = true);
     final profile = ref.read(myProfileProvider.notifier);
+    final couldNotSave = context.l10n.errorCouldNotSave;
     try {
       // Photo first: saving the name is what moves the user on to Home.
       if (_photo != null) await profile.setPhoto(_photo!);
       await profile.saveFirstName(_nameController.text);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Could not save. Check your connection and try again.');
+        setState(() => _error = couldNotSave);
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -61,15 +63,16 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
             const SizedBox(height: 32),
-            Text('Welcome to Twese!', style: theme.textTheme.headlineMedium),
+            Text(l10n.welcomeTitle, style: theme.textTheme.headlineMedium),
             const SizedBox(height: 8),
-            const Text('Other riders and drivers will see your first name and photo.'),
+            Text(l10n.welcomeSubtitle),
             const SizedBox(height: 32),
             Center(
               child: GestureDetector(
@@ -82,7 +85,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 key: const Key('choose-photo-button'),
                 onPressed: _saving ? null : _choosePhoto,
                 icon: const Icon(Icons.photo_camera),
-                label: Text(_photo == null ? 'Add a photo (optional)' : 'Change photo'),
+                label: Text(_photo == null ? l10n.addPhotoOptional : l10n.changePhoto),
               ),
             ),
             const SizedBox(height: 24),
@@ -93,7 +96,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               textInputAction: TextInputAction.done,
               maxLength: 50,
               decoration: InputDecoration(
-                labelText: 'First name',
+                labelText: l10n.firstName,
                 border: const OutlineInputBorder(),
                 errorText: _nameError,
               ),
@@ -113,7 +116,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       dimension: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Continue'),
+                  : Text(l10n.continueButton),
             ),
           ],
         ),
