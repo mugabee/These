@@ -7,6 +7,7 @@ import '../../l10n/language.dart';
 import '../driver/my_driver.dart';
 import '../driver/plate.dart';
 import '../profile/avatar.dart';
+import '../profile/my_profile.dart';
 import 'admin_repository.dart';
 
 // Temporary admin screens for approving drivers, inside the app until the
@@ -170,6 +171,8 @@ class _ApplicationScreenState extends ConsumerState<ApplicationScreen> {
     }
 
     final car = app.vehicle;
+    // The database refuses reviewing your own application; say so instead of offering buttons.
+    final isMine = app.userId == ref.watch(myProfileProvider).value?.id;
     Widget row(String label, String value) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(
@@ -225,26 +228,29 @@ class _ApplicationScreenState extends ConsumerState<ApplicationScreen> {
               _DocumentPhoto(label: l10n.registrationPhoto, path: car.registrationDocPath),
             ],
             const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    key: const Key('reject-button'),
-                    style: OutlinedButton.styleFrom(foregroundColor: theme.colorScheme.error),
-                    onPressed: _busy ? null : () => _decide(app, approve: false),
-                    child: Text(l10n.adminReject),
+            if (isMine)
+              Text(l10n.adminOwnApplication, key: const Key('own-application'), textAlign: TextAlign.center)
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const Key('reject-button'),
+                      style: OutlinedButton.styleFrom(foregroundColor: theme.colorScheme.error),
+                      onPressed: _busy ? null : () => _decide(app, approve: false),
+                      child: Text(l10n.adminReject),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: FilledButton(
-                    key: const Key('approve-button'),
-                    onPressed: _busy ? null : () => _decide(app, approve: true),
-                    child: Text(l10n.adminApprove),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: FilledButton(
+                      key: const Key('approve-button'),
+                      onPressed: _busy ? null : () => _decide(app, approve: true),
+                      child: Text(l10n.adminApprove),
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
           ],
         ),
       ),

@@ -119,6 +119,19 @@ void main() {
     expect(admin.decisions.single, (userId: 'u1', approve: false, reason: 'The licence photo is blurry'));
   });
 
+  testWidgets('an admin cannot review their own application', (tester) async {
+    admin.pending.add(_application('user-1', 'Aline')); // user-1 is the signed-in admin
+    await start(tester, isAdmin: true);
+    await tester.tap(find.byKey(const Key('admin-card')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('application-user-1')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('own-application')), 200,
+        scrollable: find.descendant(of: find.byKey(const Key('application-details')), matching: find.byType(Scrollable)));
+    expect(find.byKey(const Key('approve-button')), findsNothing);
+    expect(find.byKey(const Key('reject-button')), findsNothing);
+  });
+
   testWidgets('cancelling changes nothing', (tester) async {
     await openJean(tester);
     await tapButton(tester, 'approve-button');

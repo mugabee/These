@@ -27,7 +27,7 @@ Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Project Guide](do
 app/                    Flutter app (Android + iPhone)
 supabase/migrations/    Database: profiles, drivers, vehicles, rides, repeating rides,
                         settings, pricing, security rules (RLS), file storage
-supabase/tests/         63 automated database checks (pricing and security)
+supabase/tests/         68 automated database checks (pricing and security)
 supabase/seed.sql       Local development data
 docs/PROJECT_GUIDE.md   Scope, decisions and coding rules — read this first
 docs/SRS.pdf            Full requirements specification (v1.0)

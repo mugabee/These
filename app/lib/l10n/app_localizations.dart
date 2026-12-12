@@ -595,6 +595,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Car'**
   String get adminCar;
+
+  /// No description provided for @adminOwnApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your own application. Another admin must review it.'**
+  String get adminOwnApplication;
 }
 
 class _AppLocalizationsDelegate

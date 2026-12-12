@@ -290,4 +290,8 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get adminCar => 'Imodoka';
+
+  @override
+  String get adminOwnApplication =>
+      'Ubu ni ubusabe bwawe. Undi muyobozi ni we ugomba kubusuzuma.';
 }

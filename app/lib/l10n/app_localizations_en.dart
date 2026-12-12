@@ -290,4 +290,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminCar => 'Car';
+
+  @override
+  String get adminOwnApplication =>
+      'This is your own application. Another admin must review it.';
 }

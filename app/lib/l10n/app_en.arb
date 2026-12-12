@@ -117,5 +117,6 @@
   },
   "adminRejected": "Application rejected.",
   "adminDocuments": "Documents",
-  "adminCar": "Car"
+  "adminCar": "Car",
+  "adminOwnApplication": "This is your own application. Another admin must review it."
 }

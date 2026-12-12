@@ -146,5 +146,7 @@
   "@adminRejected": { "description": "TODO(rw): please check" },
   "adminDocuments": "Ibyangombwa",
   "@adminDocuments": { "description": "TODO(rw): please check" },
-  "adminCar": "Imodoka"
+  "adminCar": "Imodoka",
+  "adminOwnApplication": "Ubu ni ubusabe bwawe. Undi muyobozi ni we ugomba kubusuzuma.",
+  "@adminOwnApplication": { "description": "TODO(rw): please check" }
 }

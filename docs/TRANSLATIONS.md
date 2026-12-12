@@ -8,7 +8,7 @@ The app speaks **Kinyarwanda** (the default) and **English**. Every text shown t
 ## For the reviewer
 
 Please read the Kinyarwanda column and check that each text is natural and correct.
-The 53 rows marked **⚠️ please check** are the ones we are least sure about, so start with those.
+The 54 rows marked **⚠️ please check** are the ones we are least sure about, so start with those.
 
 To suggest a fix, write it in the last column (or send a message). Words in `{curly braces}`, like `{phone}` or `{name}`, are filled in by the app; keep them exactly as they are.
 
@@ -99,6 +99,7 @@ Once a text is confirmed, the developer removes its `TODO(rw)` note in `app_rw.a
 | `adminRejected` | Application rejected. | Ubusabe bwanzwe. | ⚠️ please check |
 | `adminDocuments` | Documents | Ibyangombwa | ⚠️ please check |
 | `adminCar` | Car | Imodoka |  |
+| `adminOwnApplication` | This is your own application. Another admin must review it. | Ubu ni ubusabe bwawe. Undi muyobozi ni we ugomba kubusuzuma. | ⚠️ please check |
 
 ## For developers
 
