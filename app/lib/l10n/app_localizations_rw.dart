@@ -135,4 +135,97 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get tryAgain => 'Ongera ugerageze';
+
+  @override
+  String get driverCardTitle => 'Twara na Twese';
+
+  @override
+  String get driverCardBody =>
+      'Sangiza abandi imyanya irimo ubusa mu modoka yawe, mugabane ikiguzi cy\'urugendo.';
+
+  @override
+  String get becomeDriver => 'Ba umushoferi';
+
+  @override
+  String get driverPendingTitle => 'Ubusabe bwoherejwe';
+
+  @override
+  String get driverPendingBody => 'Turimo kugenzura ibyangombwa byawe.';
+
+  @override
+  String get editApplication => 'Hindura ubusabe';
+
+  @override
+  String get driverApprovedTitle => 'Uri umushoferi wa Twese!';
+
+  @override
+  String get driverApprovedBody => 'Vuba aha uzashobora gutangaza ingendo.';
+
+  @override
+  String get driverRejectedTitle => 'Ubusabe bwawe ntibwemewe';
+
+  @override
+  String driverRejectedReason(String reason) {
+    return 'Impamvu: $reason';
+  }
+
+  @override
+  String get fixAndResend => 'Kosora wongere wohereze';
+
+  @override
+  String get documentsSection => '1. Ibyangombwa byawe';
+
+  @override
+  String get documentsPrivate =>
+      'Abakozi ba Twese ni bo bonyine babona aya mafoto.';
+
+  @override
+  String get licenceNumber => 'Nimero y\'uruhushya rwo gutwara';
+
+  @override
+  String get nationalIdPhoto => 'Indangamuntu';
+
+  @override
+  String get licencePhoto => 'Uruhushya rwo gutwara';
+
+  @override
+  String get carSection => '2. Imodoka yawe';
+
+  @override
+  String get plate => 'Puraki';
+
+  @override
+  String get makeModel => 'Ubwoko bw\'imodoka';
+
+  @override
+  String get makeModelHint => 'Urugero: Toyota Corolla';
+
+  @override
+  String get colour => 'Ibara';
+
+  @override
+  String get passengerSeats => 'Imyanya y\'abagenzi';
+
+  @override
+  String get registrationPhoto =>
+      'Ikarita y\'iyandikwa ry\'imodoka (carte jaune)';
+
+  @override
+  String get sendApplication => 'Ohereza ubusabe';
+
+  @override
+  String get fieldRequired => 'Uzuza aha.';
+
+  @override
+  String get licenceInvalid =>
+      'Andika nimero nk\'uko yanditse ku ruhushya rwawe.';
+
+  @override
+  String get plateInvalid => 'Andika puraki nyayo, urugero RAB 123 C.';
+
+  @override
+  String get plateTaken => 'Iyi puraki isanzwe yanditse muri Twese.';
+
+  @override
+  String get photoRequired => 'Shyiraho iyi foto.';
 }

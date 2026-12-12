@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'features/auth/code_screen.dart';
 import 'features/auth/phone_screen.dart';
+import 'features/driver/become_driver_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/profile/loading_screen.dart';
 import 'features/profile/my_profile.dart';
@@ -46,6 +47,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/loading', builder: (context, state) => const LoadingScreen()),
       GoRoute(path: '/welcome', builder: (context, state) => const WelcomeScreen()),
       GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
+      GoRoute(path: '/driver/apply', builder: (context, state) => const BecomeDriverScreen()),
       GoRoute(
         path: '/sign-in',
         builder: (context, state) => const PhoneScreen(),

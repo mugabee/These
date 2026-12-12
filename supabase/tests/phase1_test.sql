@@ -92,7 +92,9 @@ select throws_ok($$ select public.approve_driver('00000000-0000-0000-0000-000000
                  '23514', null, 'rejecting a driver needs a reason');
 select lives_ok($$ select public.approve_driver('00000000-0000-0000-0000-00000000000b', true) $$,
                 'an admin can approve a driver');
-select is((select count(*)::int from public.drivers), 1, 'an admin sees all driver applications');
+-- Only count this file's test users: drivers who applied locally don't break the test.
+select is((select count(*)::int from public.drivers where user_id in (select id from test_users)), 1,
+          'an admin sees all driver applications');
 reset role;
 
 -- 6. Bob posts rides -----------------------------------------------------------

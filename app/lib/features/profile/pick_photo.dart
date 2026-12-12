@@ -5,9 +5,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/language.dart';
 
+/// A profile photo: small (about 100 KB) and the front camera.
+Future<Uint8List?> pickProfilePhoto(BuildContext context) =>
+    pickPhoto(context, maxSize: 512, quality: 80, frontCamera: true);
+
+/// A photo of a document (ID, licence, car papers): sharp enough for an admin
+/// to read the text, and the back camera.
+Future<Uint8List?> pickDocumentPhoto(BuildContext context) =>
+    pickPhoto(context, maxSize: 1600, quality: 85, frontCamera: false);
+
 /// Asks "Take photo or choose from gallery?", then returns the photo as
-/// small JPEG bytes, or null if the user cancelled.
-Future<Uint8List?> pickProfilePhoto(BuildContext context) async {
+/// JPEG bytes no larger than [maxSize] pixels, or null if the user cancelled.
+Future<Uint8List?> pickPhoto(
+  BuildContext context, {
+  required double maxSize,
+  required int quality,
+  required bool frontCamera,
+}) async {
   final l10n = context.l10n;
   final source = await showModalBottomSheet<ImageSource>(
     context: context,
@@ -31,13 +45,13 @@ Future<Uint8List?> pickProfilePhoto(BuildContext context) async {
   );
   if (source == null) return null;
 
-  // Shrink the photo so it uploads quickly on mobile data (about 50 KB).
+  // Shrink the photo so it uploads quickly on mobile data.
   final file = await ImagePicker().pickImage(
     source: source,
-    maxWidth: 512,
-    maxHeight: 512,
-    imageQuality: 80,
-    preferredCameraDevice: CameraDevice.front,
+    maxWidth: maxSize,
+    maxHeight: maxSize,
+    imageQuality: quality,
+    preferredCameraDevice: frontCamera ? CameraDevice.front : CameraDevice.rear,
   );
   return file?.readAsBytes();
 }

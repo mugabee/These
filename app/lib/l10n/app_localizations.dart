@@ -325,6 +325,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get tryAgain;
+
+  /// No description provided for @driverCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive with Twese'**
+  String get driverCardTitle;
+
+  /// No description provided for @driverCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the empty seats in your car and split the cost of your trips.'**
+  String get driverCardBody;
+
+  /// No description provided for @becomeDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a driver'**
+  String get becomeDriver;
+
+  /// No description provided for @driverPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Application sent'**
+  String get driverPendingTitle;
+
+  /// No description provided for @driverPendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We are checking your documents.'**
+  String get driverPendingBody;
+
+  /// No description provided for @editApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit application'**
+  String get editApplication;
+
+  /// No description provided for @driverApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are a Twese driver!'**
+  String get driverApprovedTitle;
+
+  /// No description provided for @driverApprovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Posting rides is coming soon.'**
+  String get driverApprovedBody;
+
+  /// No description provided for @driverRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application was not approved'**
+  String get driverRejectedTitle;
+
+  /// No description provided for @driverRejectedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String driverRejectedReason(String reason);
+
+  /// No description provided for @fixAndResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix and send again'**
+  String get fixAndResend;
+
+  /// No description provided for @documentsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Your documents'**
+  String get documentsSection;
+
+  /// No description provided for @documentsPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the Twese team can see these photos.'**
+  String get documentsPrivate;
+
+  /// No description provided for @licenceNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving licence number'**
+  String get licenceNumber;
+
+  /// No description provided for @nationalIdPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID'**
+  String get nationalIdPhoto;
+
+  /// No description provided for @licencePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving licence'**
+  String get licencePhoto;
+
+  /// No description provided for @carSection.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Your car'**
+  String get carSection;
+
+  /// No description provided for @plate.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate number'**
+  String get plate;
+
+  /// No description provided for @makeModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Make and model'**
+  String get makeModel;
+
+  /// No description provided for @makeModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example Toyota Corolla'**
+  String get makeModelHint;
+
+  /// No description provided for @colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get colour;
+
+  /// No description provided for @passengerSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats for passengers'**
+  String get passengerSeats;
+
+  /// No description provided for @registrationPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration card (carte jaune)'**
+  String get registrationPhoto;
+
+  /// No description provided for @sendApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Send application'**
+  String get sendApplication;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill this in.'**
+  String get fieldRequired;
+
+  /// No description provided for @licenceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the number exactly as it is written on your licence.'**
+  String get licenceInvalid;
+
+  /// No description provided for @plateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid plate number, for example RAB 123 C.'**
+  String get plateInvalid;
+
+  /// No description provided for @plateTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This plate is already registered with Twese.'**
+  String get plateTaken;
+
+  /// No description provided for @photoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please add this photo.'**
+  String get photoRequired;
 }
 
 class _AppLocalizationsDelegate

@@ -135,4 +135,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tryAgain => 'Try again';
+
+  @override
+  String get driverCardTitle => 'Drive with Twese';
+
+  @override
+  String get driverCardBody =>
+      'Share the empty seats in your car and split the cost of your trips.';
+
+  @override
+  String get becomeDriver => 'Become a driver';
+
+  @override
+  String get driverPendingTitle => 'Application sent';
+
+  @override
+  String get driverPendingBody => 'We are checking your documents.';
+
+  @override
+  String get editApplication => 'Edit application';
+
+  @override
+  String get driverApprovedTitle => 'You are a Twese driver!';
+
+  @override
+  String get driverApprovedBody => 'Posting rides is coming soon.';
+
+  @override
+  String get driverRejectedTitle => 'Your application was not approved';
+
+  @override
+  String driverRejectedReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get fixAndResend => 'Fix and send again';
+
+  @override
+  String get documentsSection => '1. Your documents';
+
+  @override
+  String get documentsPrivate => 'Only the Twese team can see these photos.';
+
+  @override
+  String get licenceNumber => 'Driving licence number';
+
+  @override
+  String get nationalIdPhoto => 'National ID';
+
+  @override
+  String get licencePhoto => 'Driving licence';
+
+  @override
+  String get carSection => '2. Your car';
+
+  @override
+  String get plate => 'Plate number';
+
+  @override
+  String get makeModel => 'Make and model';
+
+  @override
+  String get makeModelHint => 'For example Toyota Corolla';
+
+  @override
+  String get colour => 'Colour';
+
+  @override
+  String get passengerSeats => 'Seats for passengers';
+
+  @override
+  String get registrationPhoto => 'Registration card (carte jaune)';
+
+  @override
+  String get sendApplication => 'Send application';
+
+  @override
+  String get fieldRequired => 'Please fill this in.';
+
+  @override
+  String get licenceInvalid =>
+      'Enter the number exactly as it is written on your licence.';
+
+  @override
+  String get plateInvalid =>
+      'Enter a valid plate number, for example RAB 123 C.';
+
+  @override
+  String get plateTaken => 'This plate is already registered with Twese.';
+
+  @override
+  String get photoRequired => 'Please add this photo.';
 }

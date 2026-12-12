@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/language.dart';
+import '../driver/driver_card.dart';
 import '../profile/avatar.dart';
 import '../profile/my_profile.dart';
 import 'server_status.dart';
@@ -29,24 +30,26 @@ class HomeScreen extends ConsumerWidget {
         ],
       ),
       body: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Twese',
-                style: theme.textTheme.displayMedium?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.bold,
-                ),
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            const SizedBox(height: 24),
+            Text(
+              'Twese',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.displayMedium?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.bold,
               ),
-              // Developer check only: never shown in the real (release) app.
-              if (kDebugMode) ...[
-                const SizedBox(height: 24),
-                const _ServerStatusLine(),
-              ],
+            ),
+            const SizedBox(height: 32),
+            const DriverCard(),
+            // Developer check only: never shown in the real (release) app.
+            if (kDebugMode) ...[
+              const SizedBox(height: 24),
+              const Center(child: _ServerStatusLine()),
             ],
-          ),
+          ],
         ),
       ),
     );

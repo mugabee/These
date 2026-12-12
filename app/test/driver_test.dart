@@ -1,0 +1,277 @@
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:twese/app.dart';
+import 'package:twese/features/driver/become_driver_screen.dart';
+import 'package:twese/features/driver/driver_repository.dart';
+import 'package:twese/features/driver/plate.dart';
+
+import 'fakes.dart';
+
+/// A real 1x1 pixel PNG, so Flutter can show it like a photo.
+final _tinyPng = Uint8List.fromList([
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0x0D,
+  0x0A,
+  0x2D,
+  0xB4,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
+  0x42,
+  0x60,
+  0x82,
+]);
+
+const _application = DriverApplication(
+  status: DriverStatus.rejected,
+  licenceNumber: 'RW-123456',
+  rejectionReason: 'The licence photo is blurry',
+  idDocumentPath: 'user-1/national_id.jpg',
+  licenceDocPath: 'user-1/licence.jpg',
+  vehicle: Vehicle(
+    plate: 'RAB123C',
+    makeModel: 'Toyota Corolla',
+    colour: 'White',
+    passengerSeats: 4,
+    registrationDocPath: 'user-1/registration.jpg',
+  ),
+);
+
+void main() {
+  group('plates', () {
+    test(
+      'are tidied to capitals without spaces',
+      () => expect(normalizePlate('rab 123-c'), 'RAB123C'),
+    );
+    test(
+      'are shown with spaces',
+      () => expect(formatPlate('RAB123C'), 'RAB 123 C'),
+    );
+    test('accept common Rwandan formats', () {
+      expect(isValidPlate('RAB 123 C'), isTrue);
+      expect(isValidPlate('GR 123 A'), isTrue);
+    });
+    test('refuse nonsense', () {
+      expect(isValidPlate('AB'), isFalse);
+      expect(isValidPlate('ABCDEF'), isFalse); // no digits
+      expect(isValidPlate('1234567'), isFalse); // no letters
+    });
+  });
+
+  late FakeDriverRepository driver;
+
+  Widget app() => ProviderScope(
+    overrides: [
+      ...fakeServer(
+        FakeAuthRepository(signedIn: true),
+        FakeProfileRepository(firstName: 'Eve'),
+        driver: driver,
+      ),
+      // Picking a photo returns a tiny pretend picture.
+      documentPickerProvider.overrideWithValue((_) async => _tinyPng),
+    ],
+    child: const TweseApp(),
+  );
+
+  Future<void> openForm(WidgetTester tester) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('driver-card-button')));
+    await tester.pumpAndSettle();
+  }
+
+  /// The form is taller than the test screen: scroll until [key] is built and visible.
+  Future<void> scrollTo(WidgetTester tester, String key) =>
+      tester.scrollUntilVisible(
+        find.byKey(Key(key)),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('apply-form')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+
+  Future<void> tapSend(WidgetTester tester) async {
+    await scrollTo(tester, 'send-application-button');
+    await tester.ensureVisible(
+      find.byKey(const Key('send-application-button')),
+    ); // fully on screen
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('send-application-button')));
+    await tester.pumpAndSettle();
+  }
+
+  String fieldText(WidgetTester tester, String key) =>
+      tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
+
+  testWidgets('someone who never applied sees "Become a driver"', (
+    tester,
+  ) async {
+    driver = FakeDriverRepository();
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('driver-card-none')), findsOneWidget);
+    expect(find.text('Become a driver'), findsOneWidget);
+  });
+
+  testWidgets('an empty form shows what is missing and sends nothing', (
+    tester,
+  ) async {
+    driver = FakeDriverRepository();
+    await openForm(tester);
+    await tapSend(tester);
+    expect(find.text('Please fill this in.'), findsWidgets);
+    expect(
+      find.text('Please add this photo.'),
+      findsWidgets,
+    ); // some may be scrolled off screen
+    expect(driver.lastSubmit, isNull);
+  });
+
+  testWidgets('a full application is sent and shows as pending', (
+    tester,
+  ) async {
+    driver = FakeDriverRepository();
+    await openForm(tester);
+
+    await tester.enterText(find.byKey(const Key('licence-field')), 'RW-123456');
+    for (final doc in ['doc-nationalId', 'doc-licence']) {
+      await tester.tap(find.byKey(Key(doc)));
+      await tester.pumpAndSettle();
+    }
+    await scrollTo(tester, 'plate-field');
+    await tester.enterText(find.byKey(const Key('plate-field')), 'rab 123 c');
+    await scrollTo(tester, 'colour-field');
+    await tester.enterText(
+      find.byKey(const Key('make-model-field')),
+      'Toyota Corolla',
+    );
+    await tester.enterText(find.byKey(const Key('colour-field')), 'White');
+    await scrollTo(tester, 'seats-plus');
+    await tester.tap(find.byKey(const Key('seats-plus'))); // 4 -> 5
+    await tester.pumpAndSettle();
+    await scrollTo(tester, 'doc-registration');
+    await tester.tap(find.byKey(const Key('doc-registration')));
+    await tester.pumpAndSettle();
+    await tapSend(tester);
+
+    expect(driver.uploaded, DriverDocument.values);
+    expect(driver.lastSubmit!.plate, 'RAB123C');
+    expect(driver.lastSubmit!.passengerSeats, 5);
+    expect(find.byKey(const Key('driver-card-pending')), findsOneWidget);
+    expect(find.text('Application sent'), findsOneWidget);
+  });
+
+  testWidgets('a plate that is already registered shows a clear message', (
+    tester,
+  ) async {
+    driver = FakeDriverRepository(application: _application)..plateTaken = true;
+    await openForm(tester);
+    await tapSend(tester);
+    expect(
+      find.text('This plate is already registered with Twese.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a rejected driver sees the reason and can fix the form', (
+    tester,
+  ) async {
+    driver = FakeDriverRepository(application: _application);
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(find.text('Reason: The licence photo is blurry'), findsOneWidget);
+
+    await tester.tap(find.text('Fix and send again'));
+    await tester.pumpAndSettle();
+    // The form starts filled in with what was sent before.
+    expect(fieldText(tester, 'licence-field'), 'RW-123456');
+    await scrollTo(tester, 'plate-field');
+    expect(fieldText(tester, 'plate-field'), 'RAB 123 C');
+    await scrollTo(tester, 'licence-field');
+
+    // Replace only the licence photo, then send again.
+    await scrollTo(tester, 'doc-licence');
+    await tester.tap(find.byKey(const Key('doc-licence')));
+    await tester.pumpAndSettle();
+    await tapSend(tester);
+    expect(driver.uploaded, [DriverDocument.licence]);
+    expect(driver.lastSubmit!.documentPaths.length, 3);
+    expect(find.byKey(const Key('driver-card-pending')), findsOneWidget);
+  });
+
+  testWidgets('an approved driver sees that they are a driver', (tester) async {
+    driver = FakeDriverRepository(
+      application: const DriverApplication(
+        status: DriverStatus.approved,
+        licenceNumber: 'RW-1',
+      ),
+    );
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(find.text('You are a Twese driver!'), findsOneWidget);
+    expect(find.byKey(const Key('driver-card-button')), findsNothing);
+  });
+}

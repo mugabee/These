@@ -3,8 +3,9 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException, PostgrestException;
 import 'package:twese/features/auth/auth_repository.dart';
+import 'package:twese/features/driver/driver_repository.dart';
 import 'package:twese/features/home/server_status.dart';
 import 'package:twese/features/profile/profile_repository.dart';
 import 'package:twese/l10n/language.dart';
@@ -74,6 +75,51 @@ class FakeProfileRepository implements ProfileRepository {
   Future<String> photoUrl(String path) => Completer<String>().future;
 }
 
+/// Driver applications kept in memory. [plateTaken] pretends the plate is
+/// already registered.
+class FakeDriverRepository implements DriverRepository {
+  FakeDriverRepository({this.application});
+
+  DriverApplication? application;
+  bool plateTaken = false;
+  final uploaded = <DriverDocument>[];
+  DriverApplicationForm? lastSubmit;
+
+  @override
+  Future<DriverApplication?> loadMine() async => application;
+
+  @override
+  Future<String> uploadDocument(DriverDocument doc, Uint8List jpegBytes) async {
+    uploaded.add(doc);
+    return 'user-1/${doc.fileName}';
+  }
+
+  @override
+  Future<void> submit(DriverApplicationForm form) async {
+    if (plateTaken) {
+      throw const PostgrestException(message: 'duplicate', code: '23505');
+    }
+    lastSubmit = form;
+    application = DriverApplication(
+      status: DriverStatus.pending,
+      licenceNumber: form.licenceNumber,
+      idDocumentPath: form.documentPaths[DriverDocument.nationalId],
+      licenceDocPath: form.documentPaths[DriverDocument.licence],
+      vehicle: Vehicle(
+        plate: form.plate,
+        makeModel: form.makeModel,
+        colour: form.colour,
+        passengerSeats: form.passengerSeats,
+        registrationDocPath: form.documentPaths[DriverDocument.registration],
+      ),
+    );
+  }
+
+  // Never answers, so tests don't try to download a real image.
+  @override
+  Future<String> documentUrl(String path) => Completer<String>().future;
+}
+
 /// Overrides that swap the real server for the fakes above.
 /// [signedOutLanguage] is the language picked on the sign-in screen: most
 /// tests use English so they can look for English text; null = the real default.
@@ -82,8 +128,10 @@ List<Override> fakeServer(
   FakeProfileRepository profile, {
   bool reachable = true,
   String? signedOutLanguage = 'en',
+  FakeDriverRepository? driver,
 }) =>
     [
+      driverRepositoryProvider.overrideWithValue(driver ?? FakeDriverRepository()),
       authRepositoryProvider.overrideWithValue(auth),
       profileRepositoryProvider.overrideWithValue(profile),
       serverReachableProvider.overrideWith((ref) async => reachable),

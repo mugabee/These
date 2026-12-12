@@ -1,0 +1,372 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../../l10n/language.dart';
+import '../profile/pick_photo.dart';
+import 'driver_repository.dart';
+import 'my_driver.dart';
+import 'plate.dart';
+
+/// Opens the camera or gallery for a document photo. Tests replace it.
+final documentPickerProvider =
+    Provider<Future<Uint8List?> Function(BuildContext)>(
+      (ref) => pickDocumentPhoto,
+    );
+
+/// "Become a driver": licence number and photos, then the car.
+/// Also used to edit the application, or fix it after a rejection: the form
+/// starts filled in with what was sent before.
+class BecomeDriverScreen extends ConsumerStatefulWidget {
+  const BecomeDriverScreen({super.key});
+
+  @override
+  ConsumerState<BecomeDriverScreen> createState() => _BecomeDriverScreenState();
+}
+
+class _BecomeDriverScreenState extends ConsumerState<BecomeDriverScreen> {
+  late final DriverApplication? _sent = ref.read(myDriverProvider).value;
+  late final _licence = TextEditingController(text: _sent?.licenceNumber);
+  late final _plate = TextEditingController(
+    text: _sent?.vehicle == null ? null : formatPlate(_sent!.vehicle!.plate),
+  );
+  late final _makeModel = TextEditingController(
+    text: _sent?.vehicle?.makeModel,
+  );
+  late final _colour = TextEditingController(text: _sent?.vehicle?.colour);
+  late int _seats = _sent?.vehicle?.passengerSeats ?? 4;
+
+  /// Photos picked in this form (not uploaded yet).
+  final _newPhotos = <DriverDocument, Uint8List>{};
+
+  /// After the first tap on "Send", show what's missing.
+  bool _showErrors = false;
+  bool _sending = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    for (final c in [_licence, _plate, _makeModel, _colour]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  bool _hasPhoto(DriverDocument doc) =>
+      _newPhotos[doc] != null || _sent?.pathOf(doc) != null;
+
+  String? _licenceError(AppLocalizations l10n) {
+    final text = _licence.text.trim();
+    if (text.isEmpty) return l10n.fieldRequired;
+    if (text.length < 3 || text.length > 40) return l10n.licenceInvalid;
+    return null;
+  }
+
+  String? _plateError(AppLocalizations l10n) {
+    if (_plate.text.trim().isEmpty) return l10n.fieldRequired;
+    return isValidPlate(_plate.text) ? null : l10n.plateInvalid;
+  }
+
+  String? _requiredError(TextEditingController c, AppLocalizations l10n) =>
+      c.text.trim().isEmpty ? l10n.fieldRequired : null;
+
+  bool _formIsValid(AppLocalizations l10n) =>
+      _licenceError(l10n) == null &&
+      _plateError(l10n) == null &&
+      _requiredError(_makeModel, l10n) == null &&
+      _requiredError(_colour, l10n) == null &&
+      DriverDocument.values.every(_hasPhoto);
+
+  Future<void> _pick(DriverDocument doc) async {
+    // Close the keyboard, or it pops back up after the photo is chosen.
+    FocusScope.of(context).unfocus();
+    final bytes = await ref.read(documentPickerProvider)(context);
+    if (bytes != null) setState(() => _newPhotos[doc] = bytes);
+  }
+
+  Future<void> _send() async {
+    final l10n = context.l10n;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _showErrors = true;
+      _error = null;
+    });
+    if (!_formIsValid(l10n)) return;
+
+    setState(() => _sending = true);
+    try {
+      await ref
+          .read(myDriverProvider.notifier)
+          .submit(
+            licenceNumber: _licence.text,
+            plate: normalizePlate(_plate.text),
+            makeModel: _makeModel.text,
+            colour: _colour.text,
+            passengerSeats: _seats,
+            newPhotos: _newPhotos,
+          );
+      if (mounted) context.pop();
+    } catch (e) {
+      if (mounted) {
+        setState(
+          () => _error = isPlateTakenError(e)
+              ? l10n.plateTaken
+              : l10n.errorCouldNotSave,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    String? show(String? error) => _showErrors ? error : null;
+
+    Widget field(
+      String key,
+      TextEditingController c,
+      String label, {
+      String? hint,
+      String? error,
+      TextCapitalization caps = TextCapitalization.words,
+    }) => Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: TextField(
+        key: Key(key),
+        controller: c,
+        enabled: !_sending,
+        textCapitalization: caps,
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          border: const OutlineInputBorder(),
+          errorText: show(error),
+        ),
+        onChanged: (_) => setState(() {}),
+      ),
+    );
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.becomeDriver)),
+      body: SafeArea(
+        child: ListView(
+          key: const Key('apply-form'),
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(l10n.documentsSection, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 4),
+            Text(l10n.documentsPrivate, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 16),
+            field(
+              'licence-field',
+              _licence,
+              l10n.licenceNumber,
+              error: _licenceError(l10n),
+              caps: TextCapitalization.characters,
+            ),
+            _DocumentTile(
+              doc: DriverDocument.nationalId,
+              label: l10n.nationalIdPhoto,
+              newPhoto: _newPhotos[DriverDocument.nationalId],
+              savedPath: _sent?.pathOf(DriverDocument.nationalId),
+              error: show(
+                _hasPhoto(DriverDocument.nationalId)
+                    ? null
+                    : l10n.photoRequired,
+              ),
+              onTap: _sending ? null : () => _pick(DriverDocument.nationalId),
+            ),
+            _DocumentTile(
+              doc: DriverDocument.licence,
+              label: l10n.licencePhoto,
+              newPhoto: _newPhotos[DriverDocument.licence],
+              savedPath: _sent?.pathOf(DriverDocument.licence),
+              error: show(
+                _hasPhoto(DriverDocument.licence) ? null : l10n.photoRequired,
+              ),
+              onTap: _sending ? null : () => _pick(DriverDocument.licence),
+            ),
+            const SizedBox(height: 24),
+            Text(l10n.carSection, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: TextField(
+                key: const Key('plate-field'),
+                controller: _plate,
+                enabled: !_sending,
+                textCapitalization: TextCapitalization.characters,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9 \-]')),
+                  LengthLimitingTextInputFormatter(16),
+                ],
+                decoration: InputDecoration(
+                  labelText: l10n.plate,
+                  hintText: 'RAB 123 C',
+                  border: const OutlineInputBorder(),
+                  errorText: show(_plateError(l10n)),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+            field(
+              'make-model-field',
+              _makeModel,
+              l10n.makeModel,
+              hint: l10n.makeModelHint,
+              error: _requiredError(_makeModel, l10n),
+            ),
+            field(
+              'colour-field',
+              _colour,
+              l10n.colour,
+              error: _requiredError(_colour, l10n),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.passengerSeats,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                ),
+                IconButton.outlined(
+                  key: const Key('seats-minus'),
+                  onPressed: _sending || _seats <= 1
+                      ? null
+                      : () => setState(() => _seats--),
+                  icon: const Icon(Icons.remove),
+                ),
+                SizedBox(
+                  width: 40,
+                  child: Text(
+                    '$_seats',
+                    key: const Key('seats-value'),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
+                IconButton.outlined(
+                  key: const Key('seats-plus'),
+                  onPressed: _sending || _seats >= 7
+                      ? null
+                      : () => setState(() => _seats++),
+                  icon: const Icon(Icons.add),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _DocumentTile(
+              doc: DriverDocument.registration,
+              label: l10n.registrationPhoto,
+              newPhoto: _newPhotos[DriverDocument.registration],
+              savedPath: _sent?.pathOf(DriverDocument.registration),
+              error: show(
+                _hasPhoto(DriverDocument.registration)
+                    ? null
+                    : l10n.photoRequired,
+              ),
+              onTap: _sending ? null : () => _pick(DriverDocument.registration),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _error!,
+                key: const Key('apply-error'),
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+            ],
+            const SizedBox(height: 24),
+            FilledButton(
+              key: const Key('send-application-button'),
+              onPressed: _sending ? null : _send,
+              child: _sending
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(l10n.sendApplication),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One document photo: a small preview (or a camera icon) and its name.
+class _DocumentTile extends ConsumerWidget {
+  const _DocumentTile({
+    required this.doc,
+    required this.label,
+    required this.onTap,
+    this.newPhoto,
+    this.savedPath,
+    this.error,
+  });
+
+  final DriverDocument doc;
+  final String label;
+  final Uint8List? newPhoto;
+  final String? savedPath;
+  final String? error;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+
+    ImageProvider? image;
+    if (newPhoto != null) {
+      image = MemoryImage(newPhoto!);
+    } else if (savedPath != null) {
+      final url = ref.watch(documentUrlProvider(savedPath!)).value;
+      if (url != null) image = NetworkImage(url);
+    }
+    final hasPhoto = newPhoto != null || savedPath != null;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        key: Key('doc-${doc.name}'),
+        onTap: onTap,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(
+            color: error != null
+                ? theme.colorScheme.error
+                : theme.colorScheme.outline,
+          ),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        leading: SizedBox.square(
+          dimension: 48,
+          child: image != null
+              ? ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: Image(
+                    image: image,
+                    fit: BoxFit.cover,
+                    // A photo that can't be shown still counts as added.
+                    errorBuilder: (_, _, _) => const Icon(Icons.image_outlined),
+                  ),
+                )
+              : const Icon(Icons.badge_outlined),
+        ),
+        title: Text(label),
+        subtitle: error != null
+            ? Text(error!, style: TextStyle(color: theme.colorScheme.error))
+            : null,
+        trailing: Text(
+          hasPhoto ? l10n.changePhoto : l10n.addPhoto,
+          style: TextStyle(color: theme.colorScheme.primary),
+        ),
+      ),
+    );
+  }
+}

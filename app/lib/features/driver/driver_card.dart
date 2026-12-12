@@ -1,0 +1,91 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/language.dart';
+import 'driver_repository.dart';
+import 'my_driver.dart';
+
+/// The "Drive with Twese" card on Home. Shows the driver application's status.
+class DriverCard extends ConsumerWidget {
+  const DriverCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final application = ref.watch(myDriverProvider);
+
+    // Nothing while loading or if loading failed (Home still works).
+    if (!application.hasValue) return const SizedBox.shrink();
+    final app = application.value;
+
+    void openForm() => context.push('/driver/apply');
+
+    final (
+      IconData icon,
+      String title,
+      String body,
+      String? button,
+    ) = switch (app?.status) {
+      null => (
+        Icons.directions_car,
+        l10n.driverCardTitle,
+        l10n.driverCardBody,
+        l10n.becomeDriver,
+      ),
+      DriverStatus.pending => (
+        Icons.hourglass_top,
+        l10n.driverPendingTitle,
+        l10n.driverPendingBody,
+        l10n.editApplication,
+      ),
+      DriverStatus.approved => (
+        Icons.verified,
+        l10n.driverApprovedTitle,
+        l10n.driverApprovedBody,
+        null,
+      ),
+      DriverStatus.rejected => (
+        Icons.error_outline,
+        l10n.driverRejectedTitle,
+        l10n.driverRejectedReason(app!.rejectionReason ?? '-'),
+        l10n.fixAndResend,
+      ),
+    };
+
+    return Card(
+      key: Key('driver-card-${app?.status.name ?? 'none'}'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: theme.colorScheme.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(title, style: theme.textTheme.titleMedium),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(body),
+            if (button != null) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.tonal(
+                  key: const Key('driver-card-button'),
+                  onPressed: openForm,
+                  child: Text(button),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -8,7 +8,7 @@ The app speaks **Kinyarwanda** (the default) and **English**. Every text shown t
 ## For the reviewer
 
 Please read the Kinyarwanda column and check that each text is natural and correct.
-The 18 rows marked **⚠️ please check** are the ones we are least sure about, so start with those.
+The 39 rows marked **⚠️ please check** are the ones we are least sure about, so start with those.
 
 To suggest a fix, write it in the last column (or send a message). Words in `{curly braces}`, like `{phone}` or `{name}`, are filled in by the app; keep them exactly as they are.
 
@@ -54,6 +54,35 @@ Once a text is confirmed, the developer removes its `TODO(rw)` note in `app_rw.a
 | `helloName` | Hello, {name} | Muraho, {name} |  |
 | `profileLoadError` | Could not load your profile. Check your connection. | Ntibyashobotse gufungura umwirondoro wawe. Reba interineti yawe. | ⚠️ please check |
 | `tryAgain` | Try again | Ongera ugerageze |  |
+| `driverCardTitle` | Drive with Twese | Twara na Twese | ⚠️ please check |
+| `driverCardBody` | Share the empty seats in your car and split the cost of your trips. | Sangiza abandi imyanya irimo ubusa mu modoka yawe, mugabane ikiguzi cy'urugendo. | ⚠️ please check |
+| `becomeDriver` | Become a driver | Ba umushoferi | ⚠️ please check |
+| `driverPendingTitle` | Application sent | Ubusabe bwoherejwe | ⚠️ please check |
+| `driverPendingBody` | We are checking your documents. | Turimo kugenzura ibyangombwa byawe. | ⚠️ please check |
+| `editApplication` | Edit application | Hindura ubusabe | ⚠️ please check |
+| `driverApprovedTitle` | You are a Twese driver! | Uri umushoferi wa Twese! | ⚠️ please check |
+| `driverApprovedBody` | Posting rides is coming soon. | Vuba aha uzashobora gutangaza ingendo. | ⚠️ please check |
+| `driverRejectedTitle` | Your application was not approved | Ubusabe bwawe ntibwemewe | ⚠️ please check |
+| `driverRejectedReason` | Reason: {reason} | Impamvu: {reason} |  |
+| `fixAndResend` | Fix and send again | Kosora wongere wohereze | ⚠️ please check |
+| `documentsSection` | 1. Your documents | 1. Ibyangombwa byawe |  |
+| `documentsPrivate` | Only the Twese team can see these photos. | Abakozi ba Twese ni bo bonyine babona aya mafoto. | ⚠️ please check |
+| `licenceNumber` | Driving licence number | Nimero y'uruhushya rwo gutwara | ⚠️ please check |
+| `nationalIdPhoto` | National ID | Indangamuntu |  |
+| `licencePhoto` | Driving licence | Uruhushya rwo gutwara |  |
+| `carSection` | 2. Your car | 2. Imodoka yawe |  |
+| `plate` | Plate number | Puraki | ⚠️ please check — the car's number plate |
+| `makeModel` | Make and model | Ubwoko bw'imodoka | ⚠️ please check |
+| `makeModelHint` | For example Toyota Corolla | Urugero: Toyota Corolla |  |
+| `colour` | Colour | Ibara |  |
+| `passengerSeats` | Seats for passengers | Imyanya y'abagenzi | ⚠️ please check |
+| `registrationPhoto` | Registration card (carte jaune) | Ikarita y'iyandikwa ry'imodoka (carte jaune) | ⚠️ please check |
+| `sendApplication` | Send application | Ohereza ubusabe |  |
+| `fieldRequired` | Please fill this in. | Uzuza aha. | ⚠️ please check |
+| `licenceInvalid` | Enter the number exactly as it is written on your licence. | Andika nimero nk'uko yanditse ku ruhushya rwawe. | ⚠️ please check |
+| `plateInvalid` | Enter a valid plate number, for example RAB 123 C. | Andika puraki nyayo, urugero RAB 123 C. | ⚠️ please check |
+| `plateTaken` | This plate is already registered with Twese. | Iyi puraki isanzwe yanditse muri Twese. | ⚠️ please check |
+| `photoRequired` | Please add this photo. | Shyiraho iyi foto. | ⚠️ please check |
 
 ## For developers
 
