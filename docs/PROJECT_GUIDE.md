@@ -28,7 +28,7 @@ The full requirements are in `docs/SRS.pdf` (Software Requirements Specification
 | Maps | Google Maps (`google_maps_flutter`) |
 | Push | Firebase Cloud Messaging |
 | Payments (Phase 5 only) | MTN MoMo API, called only from a Supabase Edge Function |
-| Code hosting | Public GitHub repository (github.com/mugabee/These) — never commit secrets or real user data |
+| Code hosting | Public GitHub repository (github.com/mugabee/kab) — never commit secrets or real user data |
 
 State management: `flutter_riverpod`. Navigation: `go_router`. Supabase client: `supabase_flutter`. No other large packages without the project owner's agreement.
 
