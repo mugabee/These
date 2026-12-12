@@ -159,7 +159,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driverApprovedTitle => 'You are a Twese driver!';
 
   @override
-  String get driverApprovedBody => 'Posting rides is coming soon.';
+  String get driverApprovedBody =>
+      'You can now post rides and share your empty seats.';
 
   @override
   String get driverRejectedTitle => 'Your application was not approved';
@@ -294,4 +295,129 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminOwnApplication =>
       'This is your own application. Another admin must review it.';
+
+  @override
+  String get postRide => 'Post a ride';
+
+  @override
+  String get whereSection => 'Where';
+
+  @override
+  String get pickupPlace => 'Pickup';
+
+  @override
+  String get destinationPlace => 'Destination';
+
+  @override
+  String get chooseOnMap => 'Choose on map';
+
+  @override
+  String get changePlace => 'Change';
+
+  @override
+  String get placeChosen => 'Chosen on the map';
+
+  @override
+  String get placeNotChosen => 'Not chosen yet';
+
+  @override
+  String get placeName => 'Name of the place';
+
+  @override
+  String get placeNameHint => 'e.g. Kimironko market';
+
+  @override
+  String get placeRequired => 'Choose this place on the map.';
+
+  @override
+  String get placeNameRequired => 'Write a name riders will recognise.';
+
+  @override
+  String get placesTooClose => 'Pickup and destination are too close together.';
+
+  @override
+  String get useThisPlace => 'Use this place';
+
+  @override
+  String get whenSection => 'When';
+
+  @override
+  String get chooseDate => 'Choose a date';
+
+  @override
+  String get chooseTime => 'Choose a time';
+
+  @override
+  String get whenRequired => 'Choose the date and time of departure.';
+
+  @override
+  String kigaliTimeNote(int minutes) {
+    return 'Kigali time. At least $minutes minutes from now.';
+  }
+
+  @override
+  String departureTooSoon(int minutes) {
+    return 'Choose a time at least $minutes minutes from now.';
+  }
+
+  @override
+  String get carAndSeats => 'Car and seats';
+
+  @override
+  String get seatsOffered => 'Seats for riders';
+
+  @override
+  String get noCar => 'Add your car in your driver application first.';
+
+  @override
+  String get fareSection => 'Trip fare';
+
+  @override
+  String get fareAfterPlaces =>
+      'Choose the pickup and destination to see the fare.';
+
+  @override
+  String suggestedFare(String amount) {
+    return 'Suggested fare: $amount';
+  }
+
+  @override
+  String get perSeatTitle => 'Each rider pays';
+
+  @override
+  String ridersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'With $count riders',
+      one: 'With 1 rider',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get perSeatExplain =>
+      'The price per seat goes down as more riders join, never up.';
+
+  @override
+  String fareOutOfRange(String min, String max) {
+    return 'The fare must be between $min and $max.';
+  }
+
+  @override
+  String tooManySeats(int seats) {
+    return 'Your car has only $seats seats for passengers.';
+  }
+
+  @override
+  String get notApprovedDriver => 'Only approved drivers can post rides.';
+
+  @override
+  String get postRideButton => 'Post ride';
+
+  @override
+  String get ridePosted => 'Ride posted!';
+
+  @override
+  String get checkMarkedItems => 'Check the items marked in red above.';
 }

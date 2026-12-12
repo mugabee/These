@@ -1,0 +1,541 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../../l10n/kigali_time.dart';
+import '../../l10n/language.dart';
+import '../driver/plate.dart';
+import 'map_picker.dart';
+import 'money.dart';
+import 'ride_repository.dart';
+
+/// The driver's cars and the minimum notice, loaded when the screen opens.
+final postRideSetupProvider = FutureProvider.autoDispose<PostRideSetup>(
+  (ref) => ref.watch(rideRepositoryProvider).loadSetup(),
+);
+
+/// The date and time pickers. A provider so widget tests can answer them directly.
+typedef DatePick = Future<DateTime?> Function(BuildContext context, {required DateTime initial, required DateTime first, required DateTime last});
+typedef TimePick = Future<TimeOfDay?> Function(BuildContext context, {required TimeOfDay initial});
+
+final dateTimePickersProvider = Provider<({DatePick date, TimePick time})>((ref) => (
+      date: (context, {required initial, required first, required last}) =>
+          showDatePicker(context: context, initialDate: initial, firstDate: first, lastDate: last),
+      time: (context, {required initial}) => showTimePicker(
+            context: context,
+            initialTime: initial,
+            builder: (context, child) =>
+                MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!),
+          ),
+    ));
+
+/// Pickup and destination closer than this are refused (not a real trip).
+const _minTripMetres = 500;
+
+/// "Post a ride": where, when, car and seats, and the trip fare.
+/// All prices shown come from the server (fare_quote); the app only displays them.
+class PostRideScreen extends ConsumerWidget {
+  const PostRideScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final setup = ref.watch(postRideSetupProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.postRide)),
+      body: setup.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.errorGeneric),
+              const SizedBox(height: 12),
+              OutlinedButton(onPressed: () => ref.invalidate(postRideSetupProvider), child: Text(l10n.tryAgain)),
+            ],
+          ),
+        ),
+        data: (setup) => setup.cars.isEmpty
+            ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(l10n.noCar)))
+            : _PostRideForm(setup: setup),
+      ),
+    );
+  }
+}
+
+class _PostRideForm extends ConsumerStatefulWidget {
+  const _PostRideForm({required this.setup});
+
+  final PostRideSetup setup;
+
+  @override
+  ConsumerState<_PostRideForm> createState() => _PostRideFormState();
+}
+
+class _PostRideFormState extends ConsumerState<_PostRideForm> {
+  final _pickupLabel = TextEditingController();
+  final _dropoffLabel = TextEditingController();
+
+  GeoPoint? _pickup;
+  GeoPoint? _dropoff;
+  DateTime? _date; // a Kigali calendar day
+  TimeOfDay? _time; // Kigali wall-clock time
+  late DriverCar _car = widget.setup.cars.first;
+  late int _seats = _car.passengerSeats;
+
+  FareQuote? _quote; // from the server, for the fare it was asked about
+  int? _fare; // the fare the driver has chosen (follows the slider)
+  bool _quoteLoading = false;
+  bool _quoteFailed = false;
+  int _quoteRequest = 0; // ignore answers to older requests
+
+  bool _triedToPost = false;
+  bool _posting = false;
+  String? _postError;
+
+  @override
+  void dispose() {
+    _pickupLabel.dispose();
+    _dropoffLabel.dispose();
+    super.dispose();
+  }
+
+  // --- Fare --------------------------------------------------------------------------
+
+  Future<void> _loadQuote({int? fare}) async {
+    final pickup = _pickup, dropoff = _dropoff;
+    if (pickup == null || dropoff == null) return;
+    final request = ++_quoteRequest;
+    setState(() {
+      _quoteLoading = true;
+      _quoteFailed = false;
+    });
+    try {
+      final quote = await ref.read(rideRepositoryProvider).quote(pickup, dropoff, fare: fare);
+      if (!mounted || request != _quoteRequest) return;
+      setState(() {
+        _quote = quote;
+        _fare = quote.fare; // the server keeps it inside the allowed range
+        _quoteLoading = false;
+      });
+    } catch (_) {
+      if (!mounted || request != _quoteRequest) return;
+      setState(() {
+        _quoteLoading = false;
+        _quoteFailed = true;
+      });
+    }
+  }
+
+  // --- Picking -----------------------------------------------------------------------
+
+  Future<void> _pickPlace({required bool pickup}) async {
+    FocusScope.of(context).unfocus();
+    final l10n = context.l10n;
+    final point = await ref.read(placePickerProvider)(
+      context,
+      title: pickup ? l10n.pickupPlace : l10n.destinationPlace,
+      start: (pickup ? _pickup : _dropoff) ?? (pickup ? _dropoff : _pickup),
+    );
+    if (!mounted) return;
+    // Coming back, Flutter gives focus back to the last text field; keep the keyboard closed.
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (point == null) return;
+    setState(() {
+      if (pickup) {
+        _pickup = point;
+      } else {
+        _dropoff = point;
+      }
+      _quote = null; // a new trip needs a new quote
+      _fare = null;
+    });
+    await _loadQuote();
+  }
+
+  Future<void> _pickDate() async {
+    FocusScope.of(context).unfocus();
+    final today = nowInKigali();
+    final first = DateTime(today.year, today.month, today.day);
+    final picked = await ref.read(dateTimePickersProvider).date(
+      context,
+      initial: _date ?? first,
+      first: first,
+      last: first.add(const Duration(days: 30)),
+    );
+    if (picked != null) setState(() => _date = picked);
+  }
+
+  Future<void> _pickTime() async {
+    FocusScope.of(context).unfocus();
+    final later = nowInKigali().add(Duration(minutes: widget.setup.minNoticeMinutes + 15));
+    final picked = await ref.read(dateTimePickersProvider).time(
+      context,
+      initial: _time ?? TimeOfDay(hour: later.hour, minute: later.minute - later.minute % 5),
+    );
+    if (picked != null) setState(() => _time = picked);
+  }
+
+  DateTime? get _departure =>
+      _date == null || _time == null ? null : kigaliToUtc(_date!, _time!.hour, _time!.minute);
+
+  // --- Checking and posting ------------------------------------------------------------
+
+  String? _placeError(GeoPoint? point, TextEditingController label) {
+    final l10n = context.l10n;
+    if (point == null) return l10n.placeRequired;
+    final name = label.text.trim();
+    if (name.length < 2) return l10n.placeNameRequired;
+    return null;
+  }
+
+  String? get _tooCloseError =>
+      _quote != null && _quote!.distanceM < _minTripMetres ? context.l10n.placesTooClose : null;
+
+  String? get _whenError {
+    final l10n = context.l10n;
+    final departure = _departure;
+    if (departure == null) return l10n.whenRequired;
+    final earliest = DateTime.now().add(Duration(minutes: widget.setup.minNoticeMinutes));
+    if (departure.isBefore(earliest)) return l10n.departureTooSoon(widget.setup.minNoticeMinutes);
+    return null;
+  }
+
+  bool get _formOk =>
+      _placeError(_pickup, _pickupLabel) == null &&
+      _placeError(_dropoff, _dropoffLabel) == null &&
+      _tooCloseError == null &&
+      _whenError == null &&
+      _quote != null &&
+      _fare != null;
+
+  Future<void> _post() async {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _triedToPost = true;
+      _postError = null;
+    });
+    if (!_formOk) return;
+
+    final l10n = context.l10n;
+    setState(() => _posting = true);
+    try {
+      await ref.read(rideRepositoryProvider).post(RideDraft(
+            carId: _car.id,
+            pickup: _pickup!,
+            pickupLabel: _pickupLabel.text,
+            dropoff: _dropoff!,
+            dropoffLabel: _dropoffLabel.text,
+            departureAt: _departure!,
+            seats: _seats,
+            tripFare: _fare!,
+          ));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.ridePosted)));
+      context.pop();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _postError = _explain(l10n, postRideProblem(error)));
+      // The fare limits may have changed (an admin edited the settings): ask again.
+      if (postRideProblem(error) == PostRideProblem.fareOutOfRange) await _loadQuote(fare: _fare);
+    } finally {
+      if (mounted) setState(() => _posting = false);
+    }
+  }
+
+  String _explain(AppLocalizations l10n, PostRideProblem problem) => switch (problem) {
+        PostRideProblem.fareOutOfRange => _quote == null
+            ? l10n.errorCouldNotSave
+            : l10n.fareOutOfRange(formatRwf(_quote!.min), formatRwf(_quote!.max)),
+        PostRideProblem.tooSoon => l10n.departureTooSoon(widget.setup.minNoticeMinutes),
+        PostRideProblem.tooManySeats => l10n.tooManySeats(_car.passengerSeats),
+        PostRideProblem.notApproved => l10n.notApprovedDriver,
+        PostRideProblem.other => l10n.errorCouldNotSave,
+      };
+
+  // --- Screen ------------------------------------------------------------------------
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final show = _triedToPost; // show problems only after the first "Post ride"
+
+    Widget section(String title) => Padding(
+          padding: const EdgeInsets.only(top: 24, bottom: 8),
+          child: Text(title, style: theme.textTheme.titleMedium),
+        );
+
+    return SafeArea(
+      child: ListView(
+        key: const Key('post-ride-form'),
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+        children: [
+          section(l10n.whereSection),
+          _PlaceInput(
+            keyName: 'pickup',
+            title: l10n.pickupPlace,
+            chosen: _pickup != null,
+            label: _pickupLabel,
+            error: show ? _placeError(_pickup, _pickupLabel) : null,
+            onPick: () => _pickPlace(pickup: true),
+            onChanged: () => setState(() {}),
+          ),
+          const SizedBox(height: 16),
+          _PlaceInput(
+            keyName: 'dropoff',
+            title: l10n.destinationPlace,
+            chosen: _dropoff != null,
+            label: _dropoffLabel,
+            error: show ? _placeError(_dropoff, _dropoffLabel) : null,
+            onPick: () => _pickPlace(pickup: false),
+            onChanged: () => setState(() {}),
+          ),
+          if (_tooCloseError != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(_tooCloseError!, key: const Key('too-close'), style: TextStyle(color: theme.colorScheme.error)),
+            ),
+
+          section(l10n.whenSection),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('date-button'),
+                  onPressed: _pickDate,
+                  icon: const Icon(Icons.calendar_today, size: 18),
+                  label: Text(_date == null
+                      ? l10n.chooseDate
+                      : formatKigaliDate(kigaliToUtc(_date!, 12, 0))),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('time-button'),
+                  onPressed: _pickTime,
+                  icon: const Icon(Icons.schedule, size: 18),
+                  label: Text(_time == null
+                      ? l10n.chooseTime
+                      : '${_time!.hour.toString().padLeft(2, '0')}:${_time!.minute.toString().padLeft(2, '0')}'),
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              show && _whenError != null ? _whenError! : l10n.kigaliTimeNote(widget.setup.minNoticeMinutes),
+              key: const Key('when-note'),
+              style: theme.textTheme.bodySmall?.copyWith(color: show && _whenError != null ? theme.colorScheme.error : null),
+            ),
+          ),
+
+          section(l10n.carAndSeats),
+          if (widget.setup.cars.length == 1)
+            Text('${formatPlate(_car.plate)} · ${_car.makeModel}', style: theme.textTheme.bodyLarge)
+          else
+            DropdownButton<DriverCar>(
+              key: const Key('car-dropdown'),
+              isExpanded: true,
+              value: _car,
+              items: [
+                for (final car in widget.setup.cars)
+                  DropdownMenuItem(value: car, child: Text('${formatPlate(car.plate)} · ${car.makeModel}')),
+              ],
+              onChanged: (car) => setState(() {
+                _car = car!;
+                _seats = _seats.clamp(1, car.passengerSeats);
+              }),
+            ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(child: Text(l10n.seatsOffered)),
+              IconButton.outlined(
+                key: const Key('ride-seats-minus'),
+                onPressed: _seats > 1 ? () => setState(() => _seats--) : null,
+                icon: const Icon(Icons.remove),
+              ),
+              SizedBox(
+                width: 40,
+                child: Text('$_seats', key: const Key('ride-seats-value'), textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
+              ),
+              IconButton.outlined(
+                key: const Key('ride-seats-plus'),
+                onPressed: _seats < _car.passengerSeats ? () => setState(() => _seats++) : null,
+                icon: const Icon(Icons.add),
+              ),
+            ],
+          ),
+
+          section(l10n.fareSection),
+          _fareBlock(context),
+
+          const SizedBox(height: 32),
+          if (_triedToPost && !_formOk && _postError == null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(l10n.checkMarkedItems, key: const Key('form-has-errors'), style: TextStyle(color: theme.colorScheme.error)),
+            ),
+          if (_postError != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(_postError!, key: const Key('post-error'), style: TextStyle(color: theme.colorScheme.error)),
+            ),
+          FilledButton(
+            key: const Key('post-ride-button'),
+            onPressed: _posting ? null : _post,
+            child: _posting
+                ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                : Text(l10n.postRideButton),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _fareBlock(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final quote = _quote;
+
+    if (_pickup == null || _dropoff == null) {
+      return Text(l10n.fareAfterPlaces, key: const Key('fare-waiting'), style: theme.textTheme.bodyMedium);
+    }
+    if (quote == null) {
+      if (_quoteFailed) {
+        return Row(
+          children: [
+            Expanded(child: Text(l10n.errorGeneric)),
+            TextButton(onPressed: () => _loadQuote(fare: _fare), child: Text(l10n.tryAgain)),
+          ],
+        );
+      }
+      return const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator()));
+    }
+
+    final fare = _fare ?? quote.fare;
+    final steps = ((quote.max - quote.min) / 50).round();
+    final riders = _seats < 4 ? _seats : 4;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(formatRwf(fare), key: const Key('fare-value'), style: theme.textTheme.headlineSmall),
+        Text(l10n.suggestedFare(formatRwf(quote.suggested)), style: theme.textTheme.bodySmall),
+        if (quote.max > quote.min)
+          Slider(
+            key: const Key('fare-slider'),
+            min: quote.min.toDouble(),
+            max: quote.max.toDouble(),
+            divisions: steps > 0 ? steps : null,
+            value: fare.clamp(quote.min, quote.max).toDouble(),
+            label: formatRwf(fare),
+            onChanged: (v) => setState(() => _fare = v.round()),
+            // Ask the server for the per-seat prices of the new fare.
+            onChangeEnd: (v) => _loadQuote(fare: v.round()),
+          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(formatRwf(quote.min), style: theme.textTheme.bodySmall),
+            Text(formatRwf(quote.max), style: theme.textTheme.bodySmall),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(l10n.perSeatTitle, style: theme.textTheme.titleSmall),
+        const SizedBox(height: 4),
+        Opacity(
+          opacity: _quoteLoading || quote.fare != fare ? 0.4 : 1, // being recalculated
+          child: Column(
+            children: [
+              for (var n = 1; n <= riders; n++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(l10n.ridersCount(n))),
+                      Text(formatRwf(quote.perSeat[n - 1]), key: Key('per-seat-$n'), style: theme.textTheme.bodyLarge),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(l10n.perSeatExplain, style: theme.textTheme.bodySmall),
+      ],
+    );
+  }
+}
+
+/// "Pickup" or "Destination": the map button and the place's name.
+class _PlaceInput extends StatelessWidget {
+  const _PlaceInput({
+    required this.keyName,
+    required this.title,
+    required this.chosen,
+    required this.label,
+    required this.error,
+    required this.onPick,
+    required this.onChanged,
+  });
+
+  final String keyName;
+  final String title;
+  final bool chosen;
+  final TextEditingController label;
+  final String? error;
+  final VoidCallback onPick;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(chosen ? Icons.location_on : Icons.location_off_outlined,
+                color: chosen ? theme.colorScheme.primary : theme.colorScheme.outline),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleSmall),
+                  Text(chosen ? l10n.placeChosen : l10n.placeNotChosen, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+            TextButton(
+              key: Key('$keyName-map-button'),
+              onPressed: onPick,
+              child: Text(chosen ? l10n.changePlace : l10n.chooseOnMap),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          key: Key('$keyName-label'),
+          controller: label,
+          maxLength: 80,
+          textCapitalization: TextCapitalization.sentences,
+          onChanged: (_) => onChanged(),
+          decoration: InputDecoration(
+            labelText: l10n.placeName,
+            hintText: l10n.placeNameHint,
+            errorText: error,
+            border: const OutlineInputBorder(),
+            counterText: '',
+          ),
+        ),
+      ],
+    );
+  }
+}

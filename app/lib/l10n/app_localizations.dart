@@ -371,7 +371,7 @@ abstract class AppLocalizations {
   /// No description provided for @driverApprovedBody.
   ///
   /// In en, this message translates to:
-  /// **'Posting rides is coming soon.'**
+  /// **'You can now post rides and share your empty seats.'**
   String get driverApprovedBody;
 
   /// No description provided for @driverRejectedTitle.
@@ -601,6 +601,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is your own application. Another admin must review it.'**
   String get adminOwnApplication;
+
+  /// No description provided for @postRide.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a ride'**
+  String get postRide;
+
+  /// No description provided for @whereSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get whereSection;
+
+  /// No description provided for @pickupPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickupPlace;
+
+  /// No description provided for @destinationPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get destinationPlace;
+
+  /// No description provided for @chooseOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose on map'**
+  String get chooseOnMap;
+
+  /// No description provided for @changePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changePlace;
+
+  /// No description provided for @placeChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen on the map'**
+  String get placeChosen;
+
+  /// No description provided for @placeNotChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not chosen yet'**
+  String get placeNotChosen;
+
+  /// No description provided for @placeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the place'**
+  String get placeName;
+
+  /// No description provided for @placeNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Kimironko market'**
+  String get placeNameHint;
+
+  /// No description provided for @placeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose this place on the map.'**
+  String get placeRequired;
+
+  /// No description provided for @placeNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a name riders will recognise.'**
+  String get placeNameRequired;
+
+  /// No description provided for @placesTooClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup and destination are too close together.'**
+  String get placesTooClose;
+
+  /// No description provided for @useThisPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this place'**
+  String get useThisPlace;
+
+  /// No description provided for @whenSection.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get whenSection;
+
+  /// No description provided for @chooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get chooseDate;
+
+  /// No description provided for @chooseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time'**
+  String get chooseTime;
+
+  /// No description provided for @whenRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the date and time of departure.'**
+  String get whenRequired;
+
+  /// No description provided for @kigaliTimeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Kigali time. At least {minutes} minutes from now.'**
+  String kigaliTimeNote(int minutes);
+
+  /// No description provided for @departureTooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time at least {minutes} minutes from now.'**
+  String departureTooSoon(int minutes);
+
+  /// No description provided for @carAndSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Car and seats'**
+  String get carAndSeats;
+
+  /// No description provided for @seatsOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats for riders'**
+  String get seatsOffered;
+
+  /// No description provided for @noCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your car in your driver application first.'**
+  String get noCar;
+
+  /// No description provided for @fareSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip fare'**
+  String get fareSection;
+
+  /// No description provided for @fareAfterPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the pickup and destination to see the fare.'**
+  String get fareAfterPlaces;
+
+  /// No description provided for @suggestedFare.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested fare: {amount}'**
+  String suggestedFare(String amount);
+
+  /// No description provided for @perSeatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Each rider pays'**
+  String get perSeatTitle;
+
+  /// No description provided for @ridersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{With 1 rider} other{With {count} riders}}'**
+  String ridersCount(int count);
+
+  /// No description provided for @perSeatExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'The price per seat goes down as more riders join, never up.'**
+  String get perSeatExplain;
+
+  /// No description provided for @fareOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'The fare must be between {min} and {max}.'**
+  String fareOutOfRange(String min, String max);
+
+  /// No description provided for @tooManySeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Your car has only {seats} seats for passengers.'**
+  String tooManySeats(int seats);
+
+  /// No description provided for @notApprovedDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Only approved drivers can post rides.'**
+  String get notApprovedDriver;
+
+  /// No description provided for @postRideButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Post ride'**
+  String get postRideButton;
+
+  /// No description provided for @ridePosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride posted!'**
+  String get ridePosted;
+
+  /// No description provided for @checkMarkedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the items marked in red above.'**
+  String get checkMarkedItems;
 }
 
 class _AppLocalizationsDelegate

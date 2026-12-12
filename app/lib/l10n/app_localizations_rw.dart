@@ -159,7 +159,8 @@ class AppLocalizationsRw extends AppLocalizations {
   String get driverApprovedTitle => 'Uri umushoferi wa Twese!';
 
   @override
-  String get driverApprovedBody => 'Vuba aha uzashobora gutangaza ingendo.';
+  String get driverApprovedBody =>
+      'Ubu ushobora gutangaza ingendo no gusangira imyanya irimo ubusa.';
 
   @override
   String get driverRejectedTitle => 'Ubusabe bwawe ntibwemewe';
@@ -294,4 +295,130 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get adminOwnApplication =>
       'Ubu ni ubusabe bwawe. Undi muyobozi ni we ugomba kubusuzuma.';
+
+  @override
+  String get postRide => 'Tangaza urugendo';
+
+  @override
+  String get whereSection => 'Aho';
+
+  @override
+  String get pickupPlace => 'Aho uhagurukira';
+
+  @override
+  String get destinationPlace => 'Aho ujya';
+
+  @override
+  String get chooseOnMap => 'Hitamo ku ikarita';
+
+  @override
+  String get changePlace => 'Hindura';
+
+  @override
+  String get placeChosen => 'Hatoranyijwe ku ikarita';
+
+  @override
+  String get placeNotChosen => 'Ntiharatoranywa';
+
+  @override
+  String get placeName => 'Izina ry\'aho hantu';
+
+  @override
+  String get placeNameHint => 'urugero: Isoko rya Kimironko';
+
+  @override
+  String get placeRequired => 'Hitamo aha hantu ku ikarita.';
+
+  @override
+  String get placeNameRequired => 'Andika izina abagenzi bazamenya.';
+
+  @override
+  String get placesTooClose => 'Aho uhagurukira n\'aho ujya byegeranye cyane.';
+
+  @override
+  String get useThisPlace => 'Koresha aha hantu';
+
+  @override
+  String get whenSection => 'Igihe';
+
+  @override
+  String get chooseDate => 'Hitamo itariki';
+
+  @override
+  String get chooseTime => 'Hitamo isaha';
+
+  @override
+  String get whenRequired => 'Hitamo itariki n\'isaha yo guhaguruka.';
+
+  @override
+  String kigaliTimeNote(int minutes) {
+    return 'Isaha y\'i Kigali. Nibura iminota $minutes uhereye ubu.';
+  }
+
+  @override
+  String departureTooSoon(int minutes) {
+    return 'Hitamo isaha nibura iminota $minutes uhereye ubu.';
+  }
+
+  @override
+  String get carAndSeats => 'Imodoka n\'imyanya';
+
+  @override
+  String get seatsOffered => 'Imyanya y\'abagenzi';
+
+  @override
+  String get noCar => 'Banza wongere imodoka yawe mu busabe bwawe bwo gutwara.';
+
+  @override
+  String get fareSection => 'Igiciro cy\'urugendo';
+
+  @override
+  String get fareAfterPlaces =>
+      'Hitamo aho uhagurukira n\'aho ujya kugira ngo ubone igiciro.';
+
+  @override
+  String suggestedFare(String amount) {
+    return 'Igiciro gisabwa: $amount';
+  }
+
+  @override
+  String get perSeatTitle => 'Buri mugenzi yishyura';
+
+  @override
+  String ridersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Abagenzi $count',
+      one: 'Umugenzi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get perSeatExplain =>
+      'Igiciro cy\'umwanya kigabanuka uko abagenzi biyongera, ntikizamuka.';
+
+  @override
+  String fareOutOfRange(String min, String max) {
+    return 'Igiciro kigomba kuba hagati ya $min na $max.';
+  }
+
+  @override
+  String tooManySeats(int seats) {
+    return 'Imodoka yawe ifite imyanya $seats gusa y\'abagenzi.';
+  }
+
+  @override
+  String get notApprovedDriver =>
+      'Abashoferi bemejwe gusa ni bo bashobora gutangaza ingendo.';
+
+  @override
+  String get postRideButton => 'Tangaza urugendo';
+
+  @override
+  String get ridePosted => 'Urugendo rwatangajwe!';
+
+  @override
+  String get checkMarkedItems => 'Reba ibyanditswe mu ibara ritukura hejuru.';
 }

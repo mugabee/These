@@ -8,7 +8,7 @@ The app speaks **Kinyarwanda** (the default) and **English**. Every text shown t
 ## For the reviewer
 
 Please read the Kinyarwanda column and check that each text is natural and correct.
-The 54 rows marked **⚠️ please check** are the ones we are least sure about, so start with those.
+The 86 rows marked **⚠️ please check** are the ones we are least sure about, so start with those.
 
 To suggest a fix, write it in the last column (or send a message). Words in `{curly braces}`, like `{phone}` or `{name}`, are filled in by the app; keep them exactly as they are.
 
@@ -61,7 +61,7 @@ Once a text is confirmed, the developer removes its `TODO(rw)` note in `app_rw.a
 | `driverPendingBody` | We are checking your documents. | Turimo kugenzura ibyangombwa byawe. | ⚠️ please check |
 | `editApplication` | Edit application | Hindura ubusabe | ⚠️ please check |
 | `driverApprovedTitle` | You are a Twese driver! | Uri umushoferi wa Twese! | ⚠️ please check |
-| `driverApprovedBody` | Posting rides is coming soon. | Vuba aha uzashobora gutangaza ingendo. | ⚠️ please check |
+| `driverApprovedBody` | You can now post rides and share your empty seats. | Ubu ushobora gutangaza ingendo no gusangira imyanya irimo ubusa. | ⚠️ please check |
 | `driverRejectedTitle` | Your application was not approved | Ubusabe bwawe ntibwemewe | ⚠️ please check |
 | `driverRejectedReason` | Reason: {reason} | Impamvu: {reason} |  |
 | `fixAndResend` | Fix and send again | Kosora wongere wohereze | ⚠️ please check |
@@ -100,6 +100,41 @@ Once a text is confirmed, the developer removes its `TODO(rw)` note in `app_rw.a
 | `adminDocuments` | Documents | Ibyangombwa | ⚠️ please check |
 | `adminCar` | Car | Imodoka |  |
 | `adminOwnApplication` | This is your own application. Another admin must review it. | Ubu ni ubusabe bwawe. Undi muyobozi ni we ugomba kubusuzuma. | ⚠️ please check |
+| `postRide` | Post a ride | Tangaza urugendo | ⚠️ please check |
+| `whereSection` | Where | Aho | ⚠️ please check |
+| `pickupPlace` | Pickup | Aho uhagurukira | ⚠️ please check |
+| `destinationPlace` | Destination | Aho ujya | ⚠️ please check |
+| `chooseOnMap` | Choose on map | Hitamo ku ikarita | ⚠️ please check |
+| `changePlace` | Change | Hindura |  |
+| `placeChosen` | Chosen on the map | Hatoranyijwe ku ikarita | ⚠️ please check |
+| `placeNotChosen` | Not chosen yet | Ntiharatoranywa | ⚠️ please check |
+| `placeName` | Name of the place | Izina ry'aho hantu | ⚠️ please check |
+| `placeNameHint` | e.g. Kimironko market | urugero: Isoko rya Kimironko | ⚠️ please check |
+| `placeRequired` | Choose this place on the map. | Hitamo aha hantu ku ikarita. | ⚠️ please check |
+| `placeNameRequired` | Write a name riders will recognise. | Andika izina abagenzi bazamenya. | ⚠️ please check |
+| `placesTooClose` | Pickup and destination are too close together. | Aho uhagurukira n'aho ujya byegeranye cyane. | ⚠️ please check |
+| `useThisPlace` | Use this place | Koresha aha hantu | ⚠️ please check |
+| `whenSection` | When | Igihe | ⚠️ please check |
+| `chooseDate` | Choose a date | Hitamo itariki |  |
+| `chooseTime` | Choose a time | Hitamo isaha |  |
+| `whenRequired` | Choose the date and time of departure. | Hitamo itariki n'isaha yo guhaguruka. | ⚠️ please check |
+| `kigaliTimeNote` | Kigali time. At least {minutes} minutes from now. | Isaha y'i Kigali. Nibura iminota {minutes} uhereye ubu. | ⚠️ please check |
+| `departureTooSoon` | Choose a time at least {minutes} minutes from now. | Hitamo isaha nibura iminota {minutes} uhereye ubu. | ⚠️ please check |
+| `carAndSeats` | Car and seats | Imodoka n'imyanya | ⚠️ please check |
+| `seatsOffered` | Seats for riders | Imyanya y'abagenzi | ⚠️ please check |
+| `noCar` | Add your car in your driver application first. | Banza wongere imodoka yawe mu busabe bwawe bwo gutwara. | ⚠️ please check |
+| `fareSection` | Trip fare | Igiciro cy'urugendo | ⚠️ please check |
+| `fareAfterPlaces` | Choose the pickup and destination to see the fare. | Hitamo aho uhagurukira n'aho ujya kugira ngo ubone igiciro. | ⚠️ please check |
+| `suggestedFare` | Suggested fare: {amount} | Igiciro gisabwa: {amount} | ⚠️ please check |
+| `perSeatTitle` | Each rider pays | Buri mugenzi yishyura | ⚠️ please check |
+| `ridersCount` | {count, plural, =1{With 1 rider} other{With {count} riders}} | {count, plural, =1{Umugenzi 1} other{Abagenzi {count}}} | ⚠️ please check |
+| `perSeatExplain` | The price per seat goes down as more riders join, never up. | Igiciro cy'umwanya kigabanuka uko abagenzi biyongera, ntikizamuka. | ⚠️ please check |
+| `fareOutOfRange` | The fare must be between {min} and {max}. | Igiciro kigomba kuba hagati ya {min} na {max}. | ⚠️ please check |
+| `tooManySeats` | Your car has only {seats} seats for passengers. | Imodoka yawe ifite imyanya {seats} gusa y'abagenzi. | ⚠️ please check |
+| `notApprovedDriver` | Only approved drivers can post rides. | Abashoferi bemejwe gusa ni bo bashobora gutangaza ingendo. | ⚠️ please check |
+| `postRideButton` | Post ride | Tangaza urugendo | ⚠️ please check |
+| `ridePosted` | Ride posted! | Urugendo rwatangajwe! | ⚠️ please check |
+| `checkMarkedItems` | Check the items marked in red above. | Reba ibyanditswe mu ibara ritukura hejuru. | ⚠️ please check |
 
 ## For developers
 

@@ -9,6 +9,7 @@ import 'package:twese/features/auth/auth_repository.dart';
 import 'package:twese/features/driver/driver_repository.dart';
 import 'package:twese/features/home/server_status.dart';
 import 'package:twese/features/profile/profile_repository.dart';
+import 'package:twese/features/rides/ride_repository.dart';
 import 'package:twese/l10n/language.dart';
 
 /// Sign-in: the code 123456 always works, nothing else does.
@@ -141,6 +142,51 @@ class FakeAdminRepository implements AdminRepository {
   }
 }
 
+/// Rides kept in memory. The quote imitates the database: suggested fare from the
+/// distance, allowed range 80–120 %, seat price = fare ÷ riders rounded up to 50,
+/// at least 500. Tests can make post() fail with a database message.
+class FakeRideRepository implements RideRepository {
+  FakeRideRepository({List<DriverCar>? cars, this.minNoticeMinutes = 30, this.suggested = 3000})
+      : cars = cars ?? const [DriverCar(id: 'car-1', plate: 'RAD512B', makeModel: 'Toyota Corolla', passengerSeats: 4)];
+
+  final List<DriverCar> cars;
+  final int minNoticeMinutes;
+  int suggested;
+  int distanceM = 4000;
+  final posted = <RideDraft>[];
+  final quotes = <int?>[]; // the fare asked about in each quote
+  PostgrestException? postError;
+
+  static int _seat(int fare, int riders) {
+    final split = ((fare / riders) / 50).ceil() * 50;
+    return split < 500 ? 500 : split;
+  }
+
+  @override
+  Future<PostRideSetup> loadSetup() async => PostRideSetup(cars: cars, minNoticeMinutes: minNoticeMinutes);
+
+  @override
+  Future<FareQuote> quote(GeoPoint pickup, GeoPoint dropoff, {int? fare}) async {
+    quotes.add(fare);
+    final min = (suggested * 0.8).ceil(), max = (suggested * 1.2).floor();
+    final f = (fare ?? suggested).clamp(min, max);
+    return FareQuote(
+      distanceM: distanceM,
+      suggested: suggested,
+      min: min,
+      max: max,
+      fare: f,
+      perSeat: [for (var n = 1; n <= 4; n++) _seat(f, n)],
+    );
+  }
+
+  @override
+  Future<void> post(RideDraft ride) async {
+    if (postError != null) throw postError!;
+    posted.add(ride);
+  }
+}
+
 /// Overrides that swap the real server for the fakes above.
 /// [signedOutLanguage] is the language picked on the sign-in screen: most
 /// tests use English so they can look for English text; null = the real default.
@@ -151,8 +197,10 @@ List<Override> fakeServer(
   String? signedOutLanguage = 'en',
   FakeDriverRepository? driver,
   FakeAdminRepository? admin,
+  FakeRideRepository? rides,
 }) =>
     [
+      rideRepositoryProvider.overrideWithValue(rides ?? FakeRideRepository()),
       adminRepositoryProvider.overrideWithValue(admin ?? FakeAdminRepository()),
       driverRepositoryProvider.overrideWithValue(driver ?? FakeDriverRepository()),
       authRepositoryProvider.overrideWithValue(auth),

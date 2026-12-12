@@ -20,13 +20,15 @@ class DriverCard extends ConsumerWidget {
     if (!application.hasValue) return const SizedBox.shrink();
     final app = application.value;
 
-    void openForm() => context.push('/driver/apply');
+    void openForm() => context.push(
+          app?.status == DriverStatus.approved ? '/rides/new' : '/driver/apply',
+        );
 
     final (
       IconData icon,
       String title,
       String body,
-      String? button,
+      String button,
     ) = switch (app?.status) {
       null => (
         Icons.directions_car,
@@ -44,7 +46,7 @@ class DriverCard extends ConsumerWidget {
         Icons.verified,
         l10n.driverApprovedTitle,
         l10n.driverApprovedBody,
-        null,
+        l10n.postRide,
       ),
       DriverStatus.rejected => (
         Icons.error_outline,
@@ -72,17 +74,15 @@ class DriverCard extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Text(body),
-            if (button != null) ...[
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.tonal(
-                  key: const Key('driver-card-button'),
-                  onPressed: openForm,
-                  child: Text(button),
-                ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.tonal(
+                key: const Key('driver-card-button'),
+                onPressed: openForm,
+                child: Text(button),
               ),
-            ],
+            ),
           ],
         ),
       ),

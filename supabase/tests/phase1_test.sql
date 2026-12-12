@@ -155,10 +155,11 @@ reset role;
 -- 8. Bob cancels a ride ---------------------------------------------------------
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000b"}', true);
 set local role authenticated;
-update public.rides set status = 'cancelled' where series_id is null;
-select isnt((select cancelled_at from public.rides where series_id is null), null,
+-- Only Bob's own rides: rides posted while testing the app locally are visible too.
+update public.rides set status = 'cancelled' where series_id is null and driver_id = auth.uid();
+select isnt((select cancelled_at from public.rides where series_id is null and driver_id = auth.uid()), null,
             'cancelling a ride records when it was cancelled');
-select throws_ok($$ update public.rides set status = 'scheduled' where series_id is null $$,
+select throws_ok($$ update public.rides set status = 'scheduled' where series_id is null and driver_id = auth.uid() $$,
                  '23514', null, 'a cancelled ride cannot be reopened');
 reset role;
 

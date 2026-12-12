@@ -272,6 +272,7 @@ void main() {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     expect(find.text('You are a Twese driver!'), findsOneWidget);
-    expect(find.byKey(const Key('driver-card-button')), findsNothing);
+    // Approved drivers get the "Post a ride" button.
+    expect(find.widgetWithText(FilledButton, 'Post a ride'), findsOneWidget);
   });
 }

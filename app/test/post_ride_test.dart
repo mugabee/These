@@ -1,0 +1,213 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+
+import 'package:twese/app.dart';
+import 'package:twese/features/driver/driver_repository.dart';
+import 'package:twese/features/rides/map_picker.dart';
+import 'package:twese/features/rides/money.dart';
+import 'package:twese/features/rides/post_ride_screen.dart';
+import 'package:twese/features/rides/ride_repository.dart';
+import 'package:twese/l10n/kigali_time.dart';
+
+import 'fakes.dart';
+
+const _kicukiro = GeoPoint(-1.9706, 30.1035);
+const _kacyiru = GeoPoint(-1.9355, 30.0937);
+
+void main() {
+  test('money is shown in whole francs with thousands separators', () {
+    expect(formatRwf(3100), '3,100 RWF');
+    expect(formatRwf(500), '500 RWF');
+  });
+
+  test('a time picked in Kigali is stored as the right moment (UTC)', () {
+    expect(kigaliToUtc(DateTime(2026, 12, 13), 8, 0), DateTime.utc(2026, 12, 13, 6, 0));
+    expect(formatKigaliTime(DateTime.utc(2026, 12, 13, 6, 0)), '08:00');
+  });
+
+  test('database messages are turned into clear problems', () {
+    PostRideProblem p(String message, [String? code]) =>
+        postRideProblem(PostgrestException(message: message, code: code ?? '23514'));
+    expect(p('Trip fare 9999 RWF is outside the allowed range (2478 to 3716 RWF)'), PostRideProblem.fareOutOfRange);
+    expect(p('Departure must be at least 30 minutes from now'), PostRideProblem.tooSoon);
+    expect(p('This vehicle has only 4 passenger seats'), PostRideProblem.tooManySeats);
+    expect(p('new row violates row-level security policy for table "rides"', '42501'), PostRideProblem.notApproved);
+    expect(p('something else'), PostRideProblem.other);
+  });
+
+  late FakeRideRepository rides;
+  late List<GeoPoint> mapAnswers; // what the "map" returns, in order
+  late DateTime pickedDate;
+  late TimeOfDay pickedTime;
+
+  setUp(() {
+    rides = FakeRideRepository();
+    mapAnswers = [_kicukiro, _kacyiru];
+    final tomorrow = nowInKigali().add(const Duration(days: 1));
+    pickedDate = DateTime(tomorrow.year, tomorrow.month, tomorrow.day);
+    pickedTime = const TimeOfDay(hour: 8, minute: 0);
+  });
+
+  Future<void> openPostRide(WidgetTester tester) async {
+    final container = ProviderContainer(
+      overrides: [
+        ...fakeServer(
+          FakeAuthRepository(signedIn: true),
+          FakeProfileRepository(firstName: 'Jean'),
+          driver: FakeDriverRepository(
+            application: const DriverApplication(status: DriverStatus.approved, licenceNumber: 'RW-1'),
+          ),
+          rides: rides,
+        ),
+        placePickerProvider.overrideWithValue((context, {required title, start}) async => mapAnswers.removeAt(0)),
+        dateTimePickersProvider.overrideWithValue((
+          date: (context, {required initial, required first, required last}) async => pickedDate,
+          time: (context, {required initial}) async => pickedTime,
+        )),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const TweseApp()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('driver-card-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('post-ride-form')), findsOneWidget);
+  }
+
+  Finder inForm(String key) => find.byKey(Key(key));
+
+  Future<void> show(WidgetTester tester, String key) async {
+    final list = find.descendant(of: inForm('post-ride-form'), matching: find.byType(Scrollable)).first;
+    await tester.drag(list, const Offset(0, 10000)); // back to the top first
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(inForm(key), 200, scrollable: list);
+    await tester.ensureVisible(inForm(key));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapKey(WidgetTester tester, String key) async {
+    await show(tester, key);
+    await tester.tap(inForm(key));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> fillEverything(WidgetTester tester) async {
+    await tapKey(tester, 'pickup-map-button');
+    await tester.enterText(inForm('pickup-label'), 'Kicukiro centre');
+    await tapKey(tester, 'dropoff-map-button');
+    await tester.enterText(inForm('dropoff-label'), 'Kacyiru');
+    await tapKey(tester, 'date-button');
+    await tapKey(tester, 'time-button');
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('an approved driver opens "Post a ride" from Home', (tester) async {
+    await openPostRide(tester);
+    expect(find.text('RAD 512 B · Toyota Corolla'), findsOneWidget);
+    await show(tester, 'fare-waiting');
+    expect(inForm('fare-waiting'), findsOneWidget, reason: 'no fare before both places are chosen');
+  });
+
+  testWidgets('nothing is posted until everything is filled in', (tester) async {
+    await openPostRide(tester);
+    await tapKey(tester, 'post-ride-button');
+    expect(rides.posted, isEmpty);
+    String? errorOf(String key) => tester.widget<TextField>(inForm(key)).decoration?.errorText;
+    await show(tester, 'pickup-label');
+    expect(errorOf('pickup-label'), 'Choose this place on the map.');
+    await show(tester, 'dropoff-label');
+    expect(errorOf('dropoff-label'), 'Choose this place on the map.');
+    await show(tester, 'when-note');
+    expect(find.text('Choose the date and time of departure.'), findsOneWidget);
+  });
+
+  testWidgets('the fare and per-seat prices come from the server', (tester) async {
+    await openPostRide(tester);
+    await fillEverything(tester);
+    await show(tester, 'per-seat-4');
+    expect(rides.quotes, [null], reason: 'one quote, for the suggested fare');
+    expect(find.text('3,000 RWF'), findsWidgets);
+    expect(tester.widget<Text>(inForm('per-seat-1')).data, '3,000 RWF');
+    expect(tester.widget<Text>(inForm('per-seat-2')).data, '1,500 RWF');
+    expect(tester.widget<Text>(inForm('per-seat-3')).data, '1,000 RWF');
+    expect(tester.widget<Text>(inForm('per-seat-4')).data, '750 RWF');
+
+    // The slider stops at the allowed range (2,400 to 3,600 RWF).
+    final slider = tester.widget<Slider>(inForm('fare-slider'));
+    expect(slider.min, 2400);
+    expect(slider.max, 3600);
+  });
+
+  testWidgets('moving the fare asks the server again for the seat prices', (tester) async {
+    await openPostRide(tester);
+    await fillEverything(tester);
+    await show(tester, 'fare-slider');
+    await tester.drag(inForm('fare-slider'), const Offset(2000, 0)); // all the way right
+    await tester.pumpAndSettle();
+    expect(rides.quotes.last, 3600);
+    expect(tester.widget<Text>(inForm('fare-value')).data, '3,600 RWF');
+    await show(tester, 'per-seat-3');
+    expect(tester.widget<Text>(inForm('per-seat-3')).data, '1,200 RWF');
+  });
+
+  testWidgets('a full ride is posted with the chosen details', (tester) async {
+    await openPostRide(tester);
+    await fillEverything(tester);
+    await tapKey(tester, 'ride-seats-minus'); // 4 -> 3 seats
+    await tapKey(tester, 'post-ride-button');
+
+    final ride = rides.posted.single;
+    expect(ride.pickup, _kicukiro);
+    expect(ride.pickupLabel, 'Kicukiro centre');
+    expect(ride.dropoff, _kacyiru);
+    expect(ride.seats, 3);
+    expect(ride.tripFare, 3000);
+    expect(ride.carId, 'car-1');
+    expect(ride.departureAt, kigaliToUtc(pickedDate, 8, 0));
+    expect(find.text('Ride posted!'), findsOneWidget);
+    expect(find.byKey(const Key('post-ride-form')), findsNothing, reason: 'back on Home');
+  });
+
+  testWidgets('a time that is too soon is caught before sending', (tester) async {
+    final today = nowInKigali();
+    pickedDate = DateTime(today.year, today.month, today.day);
+    pickedTime = const TimeOfDay(hour: 0, minute: 0); // already past today
+    await openPostRide(tester);
+    await fillEverything(tester);
+    await tapKey(tester, 'post-ride-button');
+    expect(rides.posted, isEmpty);
+    await show(tester, 'when-note');
+    expect(find.text('Choose a time at least 30 minutes from now.'), findsOneWidget);
+  });
+
+  testWidgets('places too close together are refused', (tester) async {
+    rides.distanceM = 200;
+    await openPostRide(tester);
+    await fillEverything(tester);
+    await tapKey(tester, 'post-ride-button');
+    expect(rides.posted, isEmpty);
+    await show(tester, 'too-close');
+    expect(find.text('Pickup and destination are too close together.'), findsOneWidget);
+  });
+
+  testWidgets('when the database refuses the fare, the screen says the allowed range', (tester) async {
+    rides.postError = const PostgrestException(
+        message: 'Trip fare 3000 RWF is outside the allowed range (2400 to 3600 RWF)', code: '23514');
+    await openPostRide(tester);
+    await fillEverything(tester);
+    await tapKey(tester, 'post-ride-button');
+    await show(tester, 'post-error');
+    expect(find.text('The fare must be between 2,400 RWF and 3,600 RWF.'), findsOneWidget);
+  });
+
+  testWidgets('when the database says the car has fewer seats, the screen says so', (tester) async {
+    rides.postError = const PostgrestException(message: 'This vehicle has only 4 passenger seats', code: '23514');
+    await openPostRide(tester);
+    await fillEverything(tester);
+    await tapKey(tester, 'post-ride-button');
+    await show(tester, 'post-error');
+    expect(find.text('Your car has only 4 seats for passengers.'), findsOneWidget);
+  });
+}
