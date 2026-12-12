@@ -88,5 +88,34 @@
   "licenceInvalid": "Enter the number exactly as it is written on your licence.",
   "plateInvalid": "Enter a valid plate number, for example RAB 123 C.",
   "plateTaken": "This plate is already registered with Twese.",
-  "photoRequired": "Please add this photo."
+  "photoRequired": "Please add this photo.",
+
+  "adminCardTitle": "Driver applications",
+  "adminWaiting": "{count, plural, =0{No applications waiting} =1{1 application waiting} other{{count} applications waiting}}",
+  "@adminWaiting": {
+    "placeholders": { "count": { "type": "int", "example": "3" } }
+  },
+  "adminReview": "Review",
+  "adminNoPending": "No applications are waiting.",
+  "adminSentAt": "Sent {time}",
+  "@adminSentAt": {
+    "placeholders": { "time": { "type": "String", "example": "12/12/2026 18:43" } }
+  },
+  "adminNoCar": "No car added",
+  "adminApprove": "Approve",
+  "adminReject": "Reject",
+  "adminApproveConfirm": "Approve {name} as a driver?",
+  "@adminApproveConfirm": {
+    "placeholders": { "name": { "type": "String", "example": "Jean" } }
+  },
+  "adminRejectTitle": "Why are you rejecting this application?",
+  "adminRejectHint": "The driver will see this reason.",
+  "cancel": "Cancel",
+  "adminApproved": "{name} is now a driver.",
+  "@adminApproved": {
+    "placeholders": { "name": { "type": "String", "example": "Jean" } }
+  },
+  "adminRejected": "Application rejected.",
+  "adminDocuments": "Documents",
+  "adminCar": "Car"
 }

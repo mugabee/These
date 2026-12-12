@@ -499,6 +499,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please add this photo.'**
   String get photoRequired;
+
+  /// No description provided for @adminCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver applications'**
+  String get adminCardTitle;
+
+  /// No description provided for @adminWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No applications waiting} =1{1 application waiting} other{{count} applications waiting}}'**
+  String adminWaiting(int count);
+
+  /// No description provided for @adminReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get adminReview;
+
+  /// No description provided for @adminNoPending.
+  ///
+  /// In en, this message translates to:
+  /// **'No applications are waiting.'**
+  String get adminNoPending;
+
+  /// No description provided for @adminSentAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {time}'**
+  String adminSentAt(String time);
+
+  /// No description provided for @adminNoCar.
+  ///
+  /// In en, this message translates to:
+  /// **'No car added'**
+  String get adminNoCar;
+
+  /// No description provided for @adminApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get adminApprove;
+
+  /// No description provided for @adminReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get adminReject;
+
+  /// No description provided for @adminApproveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve {name} as a driver?'**
+  String adminApproveConfirm(String name);
+
+  /// No description provided for @adminRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you rejecting this application?'**
+  String get adminRejectTitle;
+
+  /// No description provided for @adminRejectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The driver will see this reason.'**
+  String get adminRejectHint;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @adminApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now a driver.'**
+  String adminApproved(String name);
+
+  /// No description provided for @adminRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Application rejected.'**
+  String get adminRejected;
+
+  /// No description provided for @adminDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get adminDocuments;
+
+  /// No description provided for @adminCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get adminCar;
 }
 
 class _AppLocalizationsDelegate

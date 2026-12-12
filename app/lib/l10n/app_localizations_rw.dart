@@ -228,4 +228,66 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get photoRequired => 'Shyiraho iyi foto.';
+
+  @override
+  String get adminCardTitle => 'Ubusabe bw\'abashoferi';
+
+  @override
+  String adminWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ubusabe butegereje: $count',
+      zero: 'Nta busabe butegereje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminReview => 'Suzuma';
+
+  @override
+  String get adminNoPending => 'Nta busabe butegereje.';
+
+  @override
+  String adminSentAt(String time) {
+    return 'Bwoherejwe $time';
+  }
+
+  @override
+  String get adminNoCar => 'Nta modoka yongeweho';
+
+  @override
+  String get adminApprove => 'Emeza';
+
+  @override
+  String get adminReject => 'Anga';
+
+  @override
+  String adminApproveConfirm(String name) {
+    return 'Wemeza $name nk\'umushoferi?';
+  }
+
+  @override
+  String get adminRejectTitle => 'Kuki wanze ubu busabe?';
+
+  @override
+  String get adminRejectHint => 'Umushoferi azabona iyi mpamvu.';
+
+  @override
+  String get cancel => 'Reka';
+
+  @override
+  String adminApproved(String name) {
+    return '$name ubu ni umushoferi.';
+  }
+
+  @override
+  String get adminRejected => 'Ubusabe bwanzwe.';
+
+  @override
+  String get adminDocuments => 'Ibyangombwa';
+
+  @override
+  String get adminCar => 'Imodoka';
 }

@@ -227,4 +227,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoRequired => 'Please add this photo.';
+
+  @override
+  String get adminCardTitle => 'Driver applications';
+
+  @override
+  String adminWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count applications waiting',
+      one: '1 application waiting',
+      zero: 'No applications waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminReview => 'Review';
+
+  @override
+  String get adminNoPending => 'No applications are waiting.';
+
+  @override
+  String adminSentAt(String time) {
+    return 'Sent $time';
+  }
+
+  @override
+  String get adminNoCar => 'No car added';
+
+  @override
+  String get adminApprove => 'Approve';
+
+  @override
+  String get adminReject => 'Reject';
+
+  @override
+  String adminApproveConfirm(String name) {
+    return 'Approve $name as a driver?';
+  }
+
+  @override
+  String get adminRejectTitle => 'Why are you rejecting this application?';
+
+  @override
+  String get adminRejectHint => 'The driver will see this reason.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String adminApproved(String name) {
+    return '$name is now a driver.';
+  }
+
+  @override
+  String get adminRejected => 'Application rejected.';
+
+  @override
+  String get adminDocuments => 'Documents';
+
+  @override
+  String get adminCar => 'Car';
 }

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException, PostgrestException;
+import 'package:twese/features/admin/admin_repository.dart';
 import 'package:twese/features/auth/auth_repository.dart';
 import 'package:twese/features/driver/driver_repository.dart';
 import 'package:twese/features/home/server_status.dart';
@@ -44,11 +45,12 @@ class FakeAuthRepository implements AuthRepository {
 
 /// Profile kept in memory. Starts with [firstName] (null = brand-new user).
 class FakeProfileRepository implements ProfileRepository {
-  FakeProfileRepository({this.firstName, this.photoPath, this.language = 'en'});
+  FakeProfileRepository({this.firstName, this.photoPath, this.language = 'en', this.isAdmin = false});
 
   String? firstName;
   String? photoPath;
   String language;
+  bool isAdmin;
 
   @override
   Future<Profile> loadMine() async => Profile(
@@ -56,6 +58,7 @@ class FakeProfileRepository implements ProfileRepository {
         firstName: firstName,
         photoPath: photoPath,
         language: language,
+        isAdmin: isAdmin,
       );
 
   @override
@@ -120,6 +123,24 @@ class FakeDriverRepository implements DriverRepository {
   Future<String> documentUrl(String path) => Completer<String>().future;
 }
 
+/// Admin actions kept in memory: a list of waiting applications, and the
+/// decisions taken.
+class FakeAdminRepository implements AdminRepository {
+  FakeAdminRepository([List<PendingApplication>? pending]) : pending = pending ?? [];
+
+  final List<PendingApplication> pending;
+  final decisions = <({String userId, bool approve, String? reason})>[];
+
+  @override
+  Future<List<PendingApplication>> listPending() async => List.of(pending);
+
+  @override
+  Future<void> decide(String userId, {required bool approve, String? reason}) async {
+    decisions.add((userId: userId, approve: approve, reason: reason));
+    pending.removeWhere((a) => a.userId == userId);
+  }
+}
+
 /// Overrides that swap the real server for the fakes above.
 /// [signedOutLanguage] is the language picked on the sign-in screen: most
 /// tests use English so they can look for English text; null = the real default.
@@ -129,8 +150,10 @@ List<Override> fakeServer(
   bool reachable = true,
   String? signedOutLanguage = 'en',
   FakeDriverRepository? driver,
+  FakeAdminRepository? admin,
 }) =>
     [
+      adminRepositoryProvider.overrideWithValue(admin ?? FakeAdminRepository()),
       driverRepositoryProvider.overrideWithValue(driver ?? FakeDriverRepository()),
       authRepositoryProvider.overrideWithValue(auth),
       profileRepositoryProvider.overrideWithValue(profile),

@@ -7,7 +7,13 @@ import '../../l10n/app_localizations.dart';
 
 /// The signed-in user's own profile.
 class Profile {
-  const Profile({required this.id, this.firstName, this.photoPath, this.language = 'rw'});
+  const Profile({
+    required this.id,
+    this.firstName,
+    this.photoPath,
+    this.language = 'rw',
+    this.isAdmin = false,
+  });
 
   final String id;
   final String? firstName;
@@ -17,6 +23,10 @@ class Profile {
 
   /// 'rw' (Kinyarwanda) or 'en' (English).
   final String language;
+
+  /// True for Twese team members. Only decides what the app shows: the
+  /// database checks again for every admin action.
+  final bool isAdmin;
 
   bool get hasName => (firstName ?? '').trim().isNotEmpty;
 
@@ -31,6 +41,7 @@ class Profile {
         firstName: firstName ?? this.firstName,
         photoPath: clearPhoto ? null : (photoPath ?? this.photoPath),
         language: language ?? this.language,
+        isAdmin: isAdmin,
       );
 }
 
@@ -48,7 +59,7 @@ class ProfileRepository {
   Future<Profile> loadMine() async {
     final row = await _client
         .from('profiles')
-        .select('id, first_name, photo_path, language')
+        .select('id, first_name, photo_path, language, is_admin')
         .eq('id', _userId)
         .single();
     return Profile(
@@ -56,6 +67,7 @@ class ProfileRepository {
       firstName: row['first_name'] as String?,
       photoPath: row['photo_path'] as String?,
       language: row['language'] as String,
+      isAdmin: row['is_admin'] as bool? ?? false,
     );
   }
 

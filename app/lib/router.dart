@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/admin/admin_screens.dart';
 import 'features/auth/code_screen.dart';
 import 'features/auth/phone_screen.dart';
 import 'features/driver/become_driver_screen.dart';
@@ -40,6 +41,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!profile.value!.hasName) return here == '/welcome' ? null : '/welcome';
 
       if (onSignIn || here == '/welcome' || here == '/loading') return '/';
+      // Admin screens are for admins only (the database checks again).
+      if (here.startsWith('/admin') && !profile.value!.isAdmin) return '/';
       return null; // stay where you are
     },
     routes: [
@@ -48,6 +51,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/welcome', builder: (context, state) => const WelcomeScreen()),
       GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
       GoRoute(path: '/driver/apply', builder: (context, state) => const BecomeDriverScreen()),
+      GoRoute(
+        path: '/admin/drivers',
+        builder: (context, state) => const ApplicationsScreen(),
+        routes: [
+          GoRoute(
+            path: ':userId',
+            builder: (context, state) => ApplicationScreen(userId: state.pathParameters['userId']!),
+          ),
+        ],
+      ),
       GoRoute(
         path: '/sign-in',
         builder: (context, state) => const PhoneScreen(),

@@ -8,7 +8,7 @@ The app speaks **Kinyarwanda** (the default) and **English**. Every text shown t
 ## For the reviewer
 
 Please read the Kinyarwanda column and check that each text is natural and correct.
-The 39 rows marked **⚠️ please check** are the ones we are least sure about, so start with those.
+The 53 rows marked **⚠️ please check** are the ones we are least sure about, so start with those.
 
 To suggest a fix, write it in the last column (or send a message). Words in `{curly braces}`, like `{phone}` or `{name}`, are filled in by the app; keep them exactly as they are.
 
@@ -83,6 +83,22 @@ Once a text is confirmed, the developer removes its `TODO(rw)` note in `app_rw.a
 | `plateInvalid` | Enter a valid plate number, for example RAB 123 C. | Andika puraki nyayo, urugero RAB 123 C. | ⚠️ please check |
 | `plateTaken` | This plate is already registered with Twese. | Iyi puraki isanzwe yanditse muri Twese. | ⚠️ please check |
 | `photoRequired` | Please add this photo. | Shyiraho iyi foto. | ⚠️ please check |
+| `adminCardTitle` | Driver applications | Ubusabe bw'abashoferi | ⚠️ please check |
+| `adminWaiting` | {count, plural, =0{No applications waiting} =1{1 application waiting} other{{count} applications waiting}} | {count, plural, =0{Nta busabe butegereje} other{Ubusabe butegereje: {count}}} | ⚠️ please check |
+| `adminReview` | Review | Suzuma | ⚠️ please check |
+| `adminNoPending` | No applications are waiting. | Nta busabe butegereje. | ⚠️ please check |
+| `adminSentAt` | Sent {time} | Bwoherejwe {time} | ⚠️ please check |
+| `adminNoCar` | No car added | Nta modoka yongeweho | ⚠️ please check |
+| `adminApprove` | Approve | Emeza |  |
+| `adminReject` | Reject | Anga | ⚠️ please check |
+| `adminApproveConfirm` | Approve {name} as a driver? | Wemeza {name} nk'umushoferi? | ⚠️ please check |
+| `adminRejectTitle` | Why are you rejecting this application? | Kuki wanze ubu busabe? | ⚠️ please check |
+| `adminRejectHint` | The driver will see this reason. | Umushoferi azabona iyi mpamvu. | ⚠️ please check |
+| `cancel` | Cancel | Reka | ⚠️ please check |
+| `adminApproved` | {name} is now a driver. | {name} ubu ni umushoferi. | ⚠️ please check |
+| `adminRejected` | Application rejected. | Ubusabe bwanzwe. | ⚠️ please check |
+| `adminDocuments` | Documents | Ibyangombwa | ⚠️ please check |
+| `adminCar` | Car | Imodoka |  |
 
 ## For developers
 
